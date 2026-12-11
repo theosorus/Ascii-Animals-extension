@@ -82,6 +82,8 @@ const WHITE = [240, 244, 255];
    Animals
    Each sampler works in sprite units: +u points the way the animal faces,
    v is lateral. `prep` runs once per frame per animal.
+   `icon` is the 13x13 pixel art shown in the animal menu: each letter in
+   `rows` is a colour from `ink` ([r, g, b] or [r, g, b, alpha]), "." is empty.
    ========================================================================= */
 
 const ANIMALS = [
@@ -89,6 +91,24 @@ const ANIMALS = [
     id: "butterflies",
     label: "Butterfly",
     swatch: [50, 135, 255],
+    icon: {
+      ink: { L: [92, 176, 255], W: [50, 135, 255], I: [24, 64, 170], b: [150, 180, 240], a: [150, 180, 240, 0.75] },
+      rows: [
+        "...a.....a...",
+        "....a...a....",
+        ".LLL..b..LLL.",
+        "LWWWL.b.LWWWL",
+        "LWIIW.b.WIIWL",
+        "LWIIIWbWIIIWL",
+        ".LWIIWbWIIWL.",
+        "..LWWWbWWWL..",
+        "..LWIIbIIWL..",
+        ".LWIIWbWIIWL.",
+        ".LWWW.b.WWWL.",
+        "..LL..b..LL..",
+        ".............",
+      ],
+    },
     radius: 10,
     count: 14,
     speed: 5.2,
@@ -140,6 +160,24 @@ const ANIMALS = [
     id: "koi",
     label: "Koi",
     swatch: [244, 196, 44],
+    icon: {
+      ink: { w: [236, 232, 226], r: [214, 48, 36], p: [30, 30, 36], f: [236, 232, 226, 0.55] },
+      rows: [
+        ".............",
+        ".............",
+        ".....fff.....",
+        "...wwrrrw..ff",
+        "..wrrrrwww.f.",
+        ".wpwrrwwwwff.",
+        "wwwwwwwrrwf..",
+        ".wwrrwwrrwwf.",
+        "..wwwwwwww.f.",
+        "...wwwww...ff",
+        "....ff.......",
+        ".............",
+        ".............",
+      ],
+    },
     radius: 13,
     count: 12,
     speed: 4.4,
@@ -193,6 +231,24 @@ const ANIMALS = [
     id: "jellyfish",
     label: "Jellyfish",
     swatch: [232, 56, 182],
+    icon: {
+      ink: { B: [232, 56, 182], c: [255, 172, 230], a: [240, 112, 202, 0.7] },
+      rows: [
+        "....BBBBB....",
+        "..BBBBBBBBB..",
+        ".BBccBBBBBBB.",
+        ".BcccBBBBBBB.",
+        "BBBccBBBBBBBB",
+        "BBBBBBBBBBBBB",
+        "B.B.B.B.B.B.B",
+        ".a..a...a..a.",
+        "..a..a.a..a..",
+        ".a..a...a..a.",
+        "..a..a.a..a..",
+        ".a...a.a...a.",
+        "....a...a....",
+      ],
+    },
     scale: 1.35,
     radius: 17,
     count: 9,
@@ -255,6 +311,24 @@ const ANIMALS = [
     id: "dragonflies",
     label: "Dragonfly",
     swatch: [50, 220, 120],
+    icon: {
+      ink: { g: [50, 220, 120], n: [24, 118, 90], e: [120, 230, 170], w: [160, 236, 214, 0.55] },
+      rows: [
+        "....ee.ee....",
+        "....eegee....",
+        "......g......",
+        ".wwwwwgwwwww.",
+        "wwwwwwgwwwwww",
+        "......g......",
+        ".wwwwwgwwwww.",
+        "wwwwwwgwwwwww",
+        "......n......",
+        "......g......",
+        "......n......",
+        "......g......",
+        "......n......",
+      ],
+    },
     radius: 13,
     count: 11,
     speed: 8,
@@ -306,6 +380,24 @@ const ANIMALS = [
     id: "frogs",
     label: "Frog",
     swatch: [104, 184, 76],
+    icon: {
+      ink: { s: [104, 184, 76], d: [52, 110, 40], e: [196, 224, 112], p: [24, 32, 20] },
+      rows: [
+        "..ee.....ee..",
+        "..epsssssep..",
+        "...sssssss...",
+        "s..sdsssds..s",
+        ".s.sssssss.s.",
+        "..sssssssss..",
+        "..ssdsssdss..",
+        "..sssssssss..",
+        ".sssssssssss.",
+        "ss.sssssss.ss",
+        "s...sssss...s",
+        "ss.........ss",
+        ".............",
+      ],
+    },
     radius: 11,
     count: 10,
     speed: 3.4,
@@ -361,6 +453,24 @@ const ANIMALS = [
     id: "cranes",
     label: "Crane",
     swatch: [214, 220, 238],
+    icon: {
+      ink: { w: [226, 230, 240], k: [120, 126, 146], r: [222, 42, 42], y: [204, 190, 150], l: [150, 155, 170, 0.8] },
+      rows: [
+        "......rr.....",
+        "...yyyww.....",
+        ".......w.....",
+        ".......w.....",
+        "......ww.....",
+        "...wwwwww....",
+        "..kwwwwwww...",
+        "..kkkwwwww...",
+        "....kkwww....",
+        "......l......",
+        "......l......",
+        "......l......",
+        ".....ll......",
+      ],
+    },
     scale: 1.15,
     radius: 15,
     count: 8,
@@ -412,6 +522,24 @@ const ANIMALS = [
     id: "crabs",
     label: "Crab",
     swatch: [204, 82, 52],
+    icon: {
+      ink: { S: [204, 82, 52], d: [120, 40, 26], c: [226, 110, 70], e: [240, 230, 220], l: [204, 82, 52, 0.75] },
+      rows: [
+        "cc.........cc",
+        "c.c.......c.c",
+        "cc..e...e..cc",
+        ".c..e...e..c.",
+        "..cSSSSSSSc..",
+        "..SSSSSSSSS..",
+        "lSSSdSSSdSSSl",
+        ".SSSSSSSSSSS.",
+        "lSSSSSSSSSSSl",
+        "..SSSSSSSSS..",
+        ".l.l.....l.l.",
+        "l..l.....l..l",
+        ".............",
+      ],
+    },
     scale: 1.2,
     radius: 11,
     count: 10,
@@ -467,6 +595,228 @@ const ANIMALS = [
       return false;
     },
   },
+  {
+    id: "fireflies",
+    label: "Firefly",
+    swatch: [214, 240, 90],
+    icon: {
+      ink: { a: [150, 140, 120, 0.8], h: [206, 112, 70], w: [190, 200, 215, 0.35], b: [104, 88, 68], G: [222, 250, 110], g: [222, 250, 110, 0.45] },
+      rows: [
+        "....a...a....",
+        ".....a.a.....",
+        ".....hhh.....",
+        "..w..hhh..w..",
+        ".ww.bbbbb.ww.",
+        ".www.bbb.www.",
+        "..ww.bbb.ww..",
+        "...g.GGG.g...",
+        "..g.GGGGG.g..",
+        ".g..GGGGG..g.",
+        "..g..GGG..g..",
+        "....g...g....",
+        "......g......",
+      ],
+    },
+    scale: 1.25,
+    radius: 9,
+    count: 22,
+    speed: 2.4,
+    turn: 2.2,
+    phaseRate: 2.1,
+    mode: "wander",
+    hoverDrawn: true,
+    rippleChars: "*·",
+    hint: "The fireflies follow your cursor, tap to make them flash",
+    onScare(e) {
+      // flash right away
+      e.phase = Math.floor(e.phase / TAU) * TAU + TAU + Math.PI / 2;
+    },
+    retarget: [1.5, 4],
+    direction: 0,
+    spread: 1,
+    trail: { chars: "·.", color: [200, 236, 110], life: 1.3, at: [[-3, 0]] },
+    variants: [
+      { glow: [214, 240, 90], body: [86, 72, 56], head: [206, 112, 70] },
+      { glow: [255, 210, 90], body: [92, 70, 52], head: [214, 96, 64] },
+      { glow: [150, 255, 170], body: [70, 78, 60], head: [196, 124, 80] },
+    ],
+    prep(e, sway, t) {
+      const s = Math.max(0, Math.sin(e.phase));
+      e.g = s * s * s; // brief flashes, long dark spells
+      e.flap = Math.sin(t * 40 + e.seed);
+      e.speedMod = 0.45 + 0.75 * (0.5 + 0.5 * Math.sin(t * 0.8 + e.seed * 7));
+    },
+    sample(u, v, e) {
+      const av = Math.abs(v);
+      const P = e.pal;
+      const g = e.g;
+      // the lantern at the tip of the abdomen
+      if (ell(u, v, -2.4, 0, 1.25, 0.95) < 1) return hit(mix([70, 74, 40], P.glow, 0.25 + 0.75 * g), 1, 0.5 * g, 0.75 + 0.55 * g);
+      if (ell(u, v, 1.8, 0, 0.7, 0.75) < 1) return hit([40, 34, 30]);
+      if (ell(u, v, 1.0, 0, 0.75, 1.0) < 1) return hit(P.head);
+      if (ell(u, av, -0.6, 0.5, 1.8, 0.62) < 1) return hit(P.body, 1, 0.1);
+      if (ell(u, av, -0.4, 1.55 + 0.35 * e.flap, 1.3, 0.6) < 1) return hit([180, 190, 200], 0.3);
+      if (u > 2.3 && u < 3.7 && Math.abs(av - 0.3 - (u - 2.3) * 0.6) < 0.32) return glyph("'`", [150, 140, 120], 0.7);
+      // halo, in glyphs
+      if (g > 0.04) {
+        const r = Math.hypot(u + 2.4, v);
+        const reach = 1.8 + 4.6 * g;
+        if (r < reach) return glyph(r < 2.6 ? "*+" : "·.", P.glow, Math.min(1, (1 - r / reach) * g * 1.6));
+      }
+      return false;
+    },
+  },
+  {
+    id: "turtles",
+    label: "Sea turtle",
+    swatch: [204, 150, 72],
+    icon: {
+      ink: { s: [176, 170, 128], k: [30, 32, 26], R: [206, 156, 88], S: [176, 120, 60], D: [110, 70, 32], f: [150, 146, 108] },
+      rows: [
+        ".....sss.....",
+        ".....ksk.....",
+        "......s......",
+        "ff..RRRRR..ff",
+        ".ffRSSDSSRff.",
+        "...RSDSDSR...",
+        "...RSSDSSR...",
+        "...RSDSDSR...",
+        "...RSSDSSR...",
+        "..fRSDSDSRf..",
+        ".ff.RRRRR.ff.",
+        "......s......",
+        ".............",
+      ],
+    },
+    scale: 1.2,
+    radius: 13,
+    count: 6,
+    speed: 2.6,
+    turn: 0.8,
+    phaseRate: 2.2,
+    mode: "flow",
+    rippleChars: "°o",
+    hint: "Tap to make the turtles paddle away",
+    onScare(e) {
+      // start a power stroke right away
+      e.phase = Math.floor(e.phase / TAU) * TAU + TAU - Math.PI / 2;
+    },
+    direction: 20,
+    spread: 0.35,
+    trail: { chars: "o°.", color: [150, 196, 210], life: 1.6, at: [[-7, 0]] },
+    variants: [
+      { shell: [176, 120, 60], seam: [96, 60, 28], rim: [206, 156, 88], skin: [176, 170, 128], spot: [112, 100, 70] },
+      { shell: [124, 110, 64], seam: [70, 60, 34], rim: [152, 136, 82], skin: [150, 160, 120], spot: [92, 102, 72] },
+      { shell: [112, 124, 82], seam: [60, 70, 44], rim: [140, 150, 100], skin: [140, 156, 124], spot: [84, 98, 74] },
+    ],
+    prep(e) {
+      e.sweep = Math.sin(e.phase); // -1: flippers reach forward, 1: swept back
+      e.speedMod = 0.5 + 0.85 * Math.max(0, Math.cos(e.phase)); // faster on the power stroke
+    },
+    wobble(e, t) {
+      return 0.25 * Math.sin(t * 0.3 + e.seed * 5);
+    },
+    sample(u, v, e) {
+      const av = Math.abs(v);
+      const P = e.pal;
+      if (ell(u, v, 5.5, 0, 1.7, 1.3) < 1) {
+        if (ell(u, av, 6.0, 0.75, 0.34, 0.34) < 1) return hit([24, 26, 22]);
+        return hit(vnoise(u * 1.3, v * 1.3 + 3, e.seed) > 0.62 ? P.spot : P.skin, 1, 0.1);
+      }
+      if (u > 3.4 && u < 4.4 && av < 1.0) return hit(P.skin, 1, 0, 0.85);
+      // shell: a rim of marginal plates around a mottled back, ridged along the spine
+      const d = ell(u, v, -0.4, 0, 4.4, 3.6);
+      if (d < 1) {
+        if (d > 0.74) return hit(((Math.atan2(v, u + 0.4) * 4) | 0) & 1 ? P.rim : mix(P.rim, P.seam, 0.35));
+        if (Math.abs(av - 1.4) < 0.3) return hit(P.seam);
+        if (vnoise(u * 0.8 + 11, v * 0.8, e.seed) > 0.64) return hit(P.seam, 1, 0, 1.1);
+        return hit(P.shell, 1, 0.2, av < 1.4 ? 1.08 : 1);
+      }
+      // front flippers: long curved blades that row back and forth
+      const a = 0.15 + 0.6 * e.sweep;
+      const fu = -Math.sin(a);
+      const fv = Math.cos(a);
+      let pu = u - 2.0;
+      let pv = av - 2.9;
+      let t = pu * fu + pv * fv;
+      if (t > -0.3 && t < 7.2) {
+        const w = 0.35 + 1.05 * (1 - t / 7.2);
+        if (Math.abs(-pu * fv + pv * fu - 0.05 * t * t) < w) return hit(P.skin, 1, 0.1, 0.92);
+      }
+      // rear flippers: short paddles
+      const b = 1.0 + 0.25 * e.sweep;
+      pu = u + 3.9;
+      pv = av - 2.2;
+      t = pu * -Math.sin(b) + pv * Math.cos(b);
+      if (t > -0.2 && t < 2.8 && Math.abs(-pu * Math.cos(b) + pv * -Math.sin(b)) < 0.35 + 0.5 * (1 - t / 2.8)) return hit(P.skin, 1, 0, 0.82);
+      if (u < -4.6 && u > -6.3 && av < 0.5 * (u + 6.3)) return hit(P.skin, 1, 0, 0.82);
+      return false;
+    },
+  },
+  {
+    id: "mantas",
+    label: "Manta ray",
+    swatch: [96, 156, 210],
+    icon: {
+      ink: { c: [56, 86, 128], T: [78, 116, 164], P: [206, 218, 236], t: [140, 160, 190, 0.7] },
+      rows: [
+        ".............",
+        "....c...c....",
+        "....cTTTc....",
+        "...TTTTTTT...",
+        ".TTTPTTTPTTT.",
+        "TTTPPTTTPPTTT",
+        "TTTTTTTTTTTTT",
+        "T...TTTTT...T",
+        ".....TTT.....",
+        "......t......",
+        "......t......",
+        "......t......",
+        "......t......",
+      ],
+    },
+    scale: 1.3,
+    radius: 16,
+    count: 5,
+    speed: 3.4,
+    turn: 0.55,
+    phaseRate: 1.5,
+    mode: "flow",
+    rippleChars: "~",
+    hint: "Tap to send the mantas gliding off",
+    direction: 300,
+    spread: 0.25,
+    trail: { chars: "~-", color: [120, 170, 210], life: 1.3, at: [[-1.5, -11], [-1.5, 11]] },
+    variants: [
+      { top: [62, 100, 144], dark: [36, 56, 88], patch: [204, 216, 234] },
+      { top: [82, 84, 152], dark: [46, 44, 98], patch: [214, 208, 242] },
+      { top: [52, 118, 136], dark: [28, 68, 82], patch: [198, 228, 228] },
+    ],
+    prep(e) {
+      e.f = Math.cos(e.phase);
+      e.span = 12.5 * (0.8 + 0.2 * e.f); // the wingtips rise and fall, so the span seen from above breathes
+      e.speedMod = 0.85 + 0.25 * Math.max(0, Math.sin(e.phase));
+    },
+    wobble(e, t) {
+      return 0.12 * Math.sin(t * 0.35 + e.seed * 2);
+    },
+    sample(u, v, e) {
+      const av = Math.abs(v);
+      const P = e.pal;
+      if (ell(u, av, 5.0, 1.35, 1.15, 0.5) < 1) return hit(P.dark, 1, 0, 1.1);
+      if (u < -4.6 && u > -15) return av < 0.4 ? glyph("-~", mix(P.top, WHITE, 0.3), 0.85 - (-4.6 - u) * 0.05) : false;
+      const s = av / e.span;
+      if (s >= 1) return false;
+      const lead = 4.6 - 1.2 * s - 5.0 * s * s * s; // a broad head, then wings swept back to the tips
+      const back = -5 + 3.4 * Math.pow(s, 0.7);
+      if (u >= lead || u <= back) return false;
+      const shade = (0.8 + 0.2 * e.f) * (1.06 - 0.22 * s);
+      if (ell(u, av, 3.7, 1.55, 0.4, 0.4) < 1) return hit([16, 20, 28]);
+      if (s > 0.16 && s < 0.5 && u < lead - 0.8 && u > lead - 2.8 && u > back + 1) return hit(P.patch, 1, 0.1, shade);
+      if (lead - u < 0.55 || u - back < 0.55) return hit(P.dark, 1, 0, shade);
+      return hit(P.top, 1, 0.08, shade);
+    },
+  },
 ];
 
 const ANIMAL_BY_ID = Object.fromEntries(ANIMALS.map((a) => [a.id, a]));
@@ -486,6 +836,7 @@ const DEFAULTS = {
   name: "",
   clock24: false,
   shortcuts: true,
+  shortcutRows: 1,
   density: 1,
   speed: 1,
   size: 1,
@@ -502,13 +853,16 @@ const DEFAULTS = {
 
 let settings = structuredClone(DEFAULTS);
 
-const hasChromeStorage = typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync;
+// Firefox exposes the promise-based `browser` namespace, Chromium only `chrome`.
+// Opened as a plain file, neither carries the extension APIs and we fall back.
+const ext = [globalThis.browser, globalThis.chrome].find((api) => api && api.runtime && api.runtime.getManifest) || null;
+const hasExtStorage = !!(ext && ext.storage && ext.storage.sync);
 
 async function loadSettings() {
   let saved = null;
   try {
-    if (hasChromeStorage) {
-      const res = await chrome.storage.sync.get(STORAGE_KEY);
+    if (hasExtStorage) {
+      const res = await ext.storage.sync.get(STORAGE_KEY);
       saved = res[STORAGE_KEY] || null;
     } else {
       saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -554,7 +908,7 @@ function saveSettings() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
-      if (hasChromeStorage) chrome.storage.sync.set({ [STORAGE_KEY]: settings });
+      if (hasExtStorage) ext.storage.sync.set({ [STORAGE_KEY]: settings });
       else localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {
       /* storage is best effort */
@@ -916,6 +1270,22 @@ function step(dt) {
       }
     }
 
+    // fireflies: drift toward the cursor, then circle it rather than pile onto it
+    if (A.hoverDrawn && pointer.active && !e.bokeh) {
+      const px = pointer.x - e.x;
+      const py = pointer.y - e.y;
+      const d = Math.hypot(px, py);
+      const lim = 340 * R.dpr;
+      const near = 70 * R.dpr;
+      if (d > 0 && d < lim) {
+        const w = d > near ? 1.7 * (1 - d / lim) : -1.4 * (1 - d / near);
+        const swirl = 0.8 * (1 - d / lim);
+        dx += (px / d) * w - (py / d) * swirl;
+        dy += (py / d) * w + (px / d) * swirl;
+        turnMul *= 1.6;
+      }
+    }
+
     const desired = Math.atan2(dy, dx);
     const turn = A.turn * turnMul * dt;
     e.heading += clamp(angleDiff(desired, e.heading), -turn, turn);
@@ -1234,124 +1604,269 @@ function setupComposer() {
     if (looksLikeUrl(text)) {
       const local = /^(localhost|127\.|\d{1,3}(\.\d{1,3}){3})/i.test(text);
       window.location.href = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `${local ? "http" : "https"}://${text}`;
-    } else if (typeof chrome !== "undefined" && chrome.search && chrome.search.query) {
-      chrome.search.query({ text, disposition: "CURRENT_TAB" });
+    } else if (ext && ext.search && ext.search.query) {
+      ext.search.query({ text, disposition: "CURRENT_TAB" });
     } else {
       window.location.href = `https://www.google.com/search?q=${encodeURIComponent(text)}`;
     }
   });
 }
 
-function faviconUrl(pageUrl) {
-  if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
-    const u = new URL(chrome.runtime.getURL("/_favicon/"));
-    u.searchParams.set("pageUrl", pageUrl);
+// Chromium serves favicons from /_favicon/ when the manifest asks for the
+// "favicon" permission. Firefox has no such endpoint, but its topSites API can
+// inline them as data URLs instead.
+const hasFaviconEndpoint = ((ext && ext.runtime.getManifest().permissions) || []).includes("favicon");
+// As on Firefox's new tab: up to 8 tiles a row, 1 to 4 rows.
+const SHORTCUT_COLUMNS = 8;
+const SHORTCUT_ROWS_MAX = 4;
+// Keep in step with the .shortcut width and .shortcuts gap in newtab.css.
+const SHORTCUT_WIDTH = 84;
+const SHORTCUT_GAP = 4;
+
+const isWebUrl = (site) => site && typeof site.url === "string" && /^https?:/i.test(site.url);
+
+async function getTopSites(limit) {
+  if (!ext || !ext.topSites) return [];
+  if (hasFaviconEndpoint) {
+    const sites = await new Promise((resolve) => ext.topSites.get((list) => resolve(list || [])));
+    return sites.filter(isWebUrl);
+  }
+  // Firefox: the shortcuts of its own new tab page, pinned ones included,
+  // topped up with the most visited sites when more rows are asked for.
+  const get = (options) =>
+    ext.topSites.get({ includeFavicon: true, limit, ...options }).then(
+      (list) => (list || []).filter(isWebUrl),
+      () => [],
+    );
+  const sites = await get({ newtab: true });
+  if (sites.length >= limit) return sites;
+  const seen = new Set(sites.map((site) => siteName(site.url)));
+  for (const site of await get({})) {
+    if (sites.length >= limit) break;
+    if (seen.has(siteName(site.url))) continue;
+    seen.add(siteName(site.url));
+    sites.push(site);
+  }
+  return sites;
+}
+
+function faviconUrl(site) {
+  if (site.favicon) return site.favicon;
+  if (hasFaviconEndpoint) {
+    const u = new URL(ext.runtime.getURL("/_favicon/"));
+    u.searchParams.set("pageUrl", site.url);
     u.searchParams.set("size", "32");
     return u.toString();
   }
   return "";
 }
 
-function shortTitle(site) {
-  let host = "";
+// "github.com" -> "github", "mail.google.com" -> "mail.google", "bbc.co.uk" -> "bbc"
+function siteName(url) {
   try {
-    host = new URL(site.url).hostname.replace(/^www\./, "");
+    return new URL(url).hostname.replace(/^www\./, "").replace(/\.[a-z]{2,}(\.[a-z]{2})?$/i, "");
   } catch {
-    host = site.url;
+    return url;
   }
-  const title = (site.title || "").trim();
-  if (!title || title.length > 22) return host;
-  return title;
 }
 
+function shortTitle(site) {
+  const title = (site.title || "").trim();
+  return title && title.length <= 16 ? title : siteName(site.url);
+}
+
+function shortcutLink(site) {
+  const label = shortTitle(site);
+  const a = document.createElement("a");
+  a.className = "shortcut";
+  a.href = site.url;
+  a.title = site.title || site.url;
+
+  const tile = document.createElement("span");
+  tile.className = "shortcut-tile";
+  const letter = document.createElement("span");
+  letter.className = "shortcut-letter";
+  letter.setAttribute("aria-hidden", "true");
+  letter.textContent = (label[0] || "?").toUpperCase();
+  const icon = faviconUrl(site);
+  if (icon) {
+    const img = document.createElement("img");
+    img.src = icon;
+    img.alt = "";
+    img.addEventListener("error", () => img.replaceWith(letter), { once: true });
+    tile.append(img);
+  } else {
+    tile.append(letter);
+  }
+
+  const name = document.createElement("span");
+  name.className = "shortcut-label";
+  name.textContent = label;
+  a.append(tile, name);
+  return a;
+}
+
+let shortcutSites = [];
+let shortcutRequest = 0;
+let shortcutLayout = "";
+
+// Fetches the sites, then lays them out.
 function renderShortcuts() {
   const nav = $("shortcuts");
   nav.hidden = !settings.shortcuts;
   if (!settings.shortcuts) return;
-  if (typeof chrome === "undefined" || !chrome.topSites) return;
-  chrome.topSites.get((sites) => {
-    nav.replaceChildren();
-    for (const site of (sites || []).slice(0, 6)) {
-      const a = document.createElement("a");
-      a.className = "shortcut";
-      a.href = site.url;
-      a.title = site.title || site.url;
-      const icon = faviconUrl(site.url);
-      if (icon) {
-        const img = document.createElement("img");
-        img.src = icon;
-        img.alt = "";
-        a.append(img);
-      }
-      const span = document.createElement("span");
-      span.textContent = shortTitle(site);
-      a.append(span);
-      nav.append(a);
-    }
+  const request = ++shortcutRequest;
+  getTopSites(SHORTCUT_COLUMNS * SHORTCUT_ROWS_MAX).then((sites) => {
+    if (request !== shortcutRequest) return; // a newer fetch is on its way
+    shortcutSites = sites;
+    layoutShortcuts(true);
   });
+}
+
+// As many tiles a row as the search bar's width holds, and the chosen number
+// of rows, minus any row that would run into the top bar or the bottom edge.
+function layoutShortcuts(force = false) {
+  const nav = $("shortcuts");
+  if (!settings.shortcuts) return;
+  const width = $("composer").offsetWidth;
+  const cols = clamp(Math.floor((width + SHORTCUT_GAP) / (SHORTCUT_WIDTH + SHORTCUT_GAP)), 1, SHORTCUT_COLUMNS);
+  const wanted = clamp(Math.round(settings.shortcutRows), 1, SHORTCUT_ROWS_MAX);
+  const key = `${cols}:${wanted}:${window.innerHeight}`;
+  if (!force && key === shortcutLayout) return;
+  shortcutLayout = key;
+
+  const tiles = shortcutSites.slice(0, cols * wanted).map(shortcutLink);
+  const top = $("picker").getBoundingClientRect().bottom + 12;
+  const bottom = window.innerHeight - 56;
+  for (let rows = wanted; rows >= 1; rows--) {
+    const shown = tiles.slice(0, cols * rows);
+    nav.style.setProperty("--cols", Math.max(1, Math.min(cols, shown.length)));
+    nav.replaceChildren(...shown);
+    if (rows === 1) break;
+    if ($("clock").getBoundingClientRect().top >= top && nav.getBoundingClientRect().bottom <= bottom) break;
+  }
 }
 
 /* =========================================================================
    UI: animal picker
    ========================================================================= */
 
+// Draws an animal's pixel-art icon, `cell` CSS pixels per pixel, snapped to
+// whole device pixels so the art stays crisp.
+function drawAnimalIcon(canvas, A, cell) {
+  const { ink, rows } = A.icon;
+  const dpr = window.devicePixelRatio || 1;
+  const px = Math.max(1, Math.round(cell * dpr));
+  const gap = px >= 4 ? 1 : 0; // a hairline grid, like the background, once pixels are big enough
+  const n = rows.length;
+  canvas.width = canvas.height = n * px;
+  canvas.style.width = canvas.style.height = `${(n * px) / dpr}px`;
+  const g = canvas.getContext("2d");
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      const c = ink[row[i]];
+      if (!c) continue;
+      const k = 0.88 + 0.24 * hash2(i, j, 7); // same per-cell texture as the animals
+      g.fillStyle = `rgba(${(c[0] * k) | 0}, ${(c[1] * k) | 0}, ${(c[2] * k) | 0}, ${c[3] ?? 1})`;
+      g.fillRect(i * px, j * px, px - gap, px - gap);
+    }
+  });
+}
+
+const glowOf = (A, alpha) => `rgba(${A.swatch.join(", ")}, ${alpha})`;
+
 function setupPicker() {
   const picker = $("picker");
-  const thumb = picker.querySelector(".thumb");
-  const buttons = ANIMALS.map((A, n) => {
+  const toggle = $("pickerToggle");
+  const menu = $("pickerMenu");
+
+  const items = ANIMALS.map((A, n) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.setAttribute("role", "radio");
+    b.className = "picker-item";
+    b.setAttribute("role", "menuitemradio");
+    b.tabIndex = -1;
     b.dataset.value = A.id;
-    b.title = `${A.label} (${n + 1})`;
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    dot.style.setProperty("--swatch", `rgb(${A.swatch.join(",")})`);
-    dot.setAttribute("aria-hidden", "true");
+    b.style.setProperty("--glow", glowOf(A, 0.55));
+    const icon = document.createElement("canvas");
+    icon.className = "animal-icon";
+    icon.setAttribute("aria-hidden", "true");
+    drawAnimalIcon(icon, A, 2);
     const label = document.createElement("span");
     label.textContent = A.label;
-    b.append(dot, label);
-    b.addEventListener("click", () => {
+    b.append(icon, label);
+    if (n < 10) {
+      const key = document.createElement("kbd");
+      key.textContent = String((n + 1) % 10);
+      key.setAttribute("aria-hidden", "true");
+      b.append(key);
+    }
+    b.addEventListener("click", (ev) => {
       switchAnimal(A.id);
       sync();
+      // hand focus back only to keyboard users, so mouse users get no stray focus ring
+      setOpen(false, ev.detail === 0);
     });
-    picker.append(b);
+    menu.append(b);
     return b;
   });
 
-  function sync(animate = true) {
-    buttons.forEach((b) => {
-      const on = b.dataset.value === current;
-      b.setAttribute("aria-checked", String(on));
-      b.tabIndex = on ? 0 : -1;
-    });
-    const active = buttons.find((b) => b.dataset.value === current);
-    if (!active) return;
-    if (!animate) thumb.style.transition = "none";
-    thumb.style.translate = `${active.offsetLeft}px 0`;
-    thumb.style.width = `${active.offsetWidth}px`;
-    if (!animate) {
-      thumb.getBoundingClientRect();
-      thumb.style.transition = "";
+  const isOpen = () => picker.hasAttribute("data-open");
+  function setOpen(open, focusToggle = false) {
+    picker.toggleAttribute("data-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) (items.find((b) => b.dataset.value === current) || items[0]).focus({ preventScroll: true });
+    else if (focusToggle) toggle.focus();
+  }
+
+  toggle.addEventListener("click", () => setOpen(!isOpen()));
+  toggle.addEventListener("keydown", (ev) => {
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+    ev.preventDefault();
+    setOpen(true);
+  });
+  menu.addEventListener("keydown", (ev) => {
+    const idx = items.indexOf(document.activeElement);
+    let next = -1;
+    if (ev.key === "ArrowDown") next = (idx + 1) % items.length;
+    if (ev.key === "ArrowUp") next = (idx - 1 + items.length) % items.length;
+    if (ev.key === "Home") next = 0;
+    if (ev.key === "End") next = items.length - 1;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setOpen(false, true);
+      return;
     }
+    if (ev.key === "Tab") setOpen(false);
+    if (next < 0) return;
+    ev.preventDefault();
+    items[next].focus();
+  });
+  document.addEventListener("pointerdown", (ev) => {
+    if (isOpen() && !picker.contains(ev.target)) setOpen(false);
+  });
+
+  // zooming or moving to another screen changes the device pixel ratio: redraw crisp
+  let drawnAt = window.devicePixelRatio;
+  window.addEventListener("resize", () => {
+    if (window.devicePixelRatio === drawnAt) return;
+    drawnAt = window.devicePixelRatio;
+    items.forEach((b, n) => drawAnimalIcon(b.querySelector("canvas"), ANIMALS[n], 2));
+    sync();
+  });
+
+  function sync() {
+    const A = ANIMAL_BY_ID[current];
+    for (const b of items) b.setAttribute("aria-checked", String(b.dataset.value === current));
+    drawAnimalIcon($("pickerIcon"), A, 1.5);
+    toggle.style.setProperty("--glow", glowOf(A, 0.6));
+    $("pickerName").textContent = A.label;
+    toggle.setAttribute("aria-label", `Animal: ${A.label}`);
     syncTweaks();
   }
 
-  picker.addEventListener("keydown", (ev) => {
-    const idx = ANIMALS.findIndex((a) => a.id === current);
-    let next = -1;
-    if (ev.key === "ArrowRight" || ev.key === "ArrowDown") next = (idx + 1) % ANIMALS.length;
-    if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") next = (idx - 1 + ANIMALS.length) % ANIMALS.length;
-    if (ev.key === "Home") next = 0;
-    if (ev.key === "End") next = ANIMALS.length - 1;
-    if (next < 0) return;
-    ev.preventDefault();
-    switchAnimal(ANIMALS[next].id);
-    sync();
-    buttons[next].focus();
-  });
-
-  new ResizeObserver(() => sync(false)).observe(picker);
   return sync;
 }
 
@@ -1363,7 +1878,8 @@ const CONTROLS = [
   { section: "You" },
   { key: "name", label: "Your name", type: "text", placeholder: "Shown in the greeting" },
   { key: "clock24", label: "24-hour clock", type: "switch" },
-  { key: "shortcuts", label: "Show top sites", type: "switch" },
+  { key: "shortcuts", label: "Show shortcuts", type: "switch" },
+  { key: "shortcutRows", label: "Shortcut rows", type: "range", min: 1, max: SHORTCUT_ROWS_MAX, step: 1, fmt: (v) => String(Math.round(v)) },
   { section: "New tab" },
   { key: "random", label: "Random animal each new tab", type: "switch" },
   { section: "Interaction" },
@@ -1403,6 +1919,7 @@ function onSettingChanged(key) {
   }
   if (key === "name" || key === "clock24") updateClock();
   if (key === "shortcuts") renderShortcuts();
+  if (key === "shortcutRows") layoutShortcuts(true);
 }
 
 function buildTweaks() {
@@ -1574,7 +2091,7 @@ async function boot() {
 
   buildTweaks();
   const syncPicker = setupPicker();
-  syncPicker(false);
+  syncPicker();
   setupComposer();
   renderShortcuts();
   updateClock();
@@ -1595,6 +2112,7 @@ async function boot() {
   window.addEventListener("resize", () => {
     resize();
     syncPopulation();
+    layoutShortcuts();
   });
 
   // taps on empty space feed or startle the animals
@@ -1620,16 +2138,17 @@ async function boot() {
       $("query").focus();
       return;
     }
-    const n = parseInt(ev.key, 10);
-    if (n >= 1 && n <= ANIMALS.length) {
-      switchAnimal(ANIMALS[n - 1].id);
+    // 1 to 9 pick the first nine animals, 0 the tenth
+    const n = /^[0-9]$/.test(ev.key) ? (Number(ev.key) + 9) % 10 : -1;
+    if (n >= 0 && n < ANIMALS.length) {
+      switchAnimal(ANIMALS[n].id);
       syncPicker();
     }
   });
 
-  if (hasChromeStorage) {
+  if (hasExtStorage) {
     // keep multiple open new tabs in step
-    chrome.storage.onChanged.addListener((changes, area) => {
+    ext.storage.onChanged.addListener((changes, area) => {
       if (area !== "sync" || !changes[STORAGE_KEY]) return;
       const next = changes[STORAGE_KEY].newValue;
       if (!next || JSON.stringify(next) === JSON.stringify(settings)) return;

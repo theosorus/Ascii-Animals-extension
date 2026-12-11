@@ -4,7 +4,7 @@
 
 # ASCII Animals New Tab
 
-**A calm, animated new tab page for Chrome.**
+**A calm, animated new tab page for Chrome and Firefox.**
 Pixel and ASCII animals drift behind a frosted-glass search bar. Feed the koi, startle the frogs, chase the crabs.
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
@@ -36,14 +36,14 @@ Pixel and ASCII animals drift behind a frosted-glass search bar. Feed the koi, s
 
 ## Features
 
-- 🦋 **Seven animated scenes** — butterflies, koi, jellyfish, dragonflies, frogs, cranes and crabs, each with its own movement and personality.
+- 🦋 **Ten animated scenes** — butterflies, koi, jellyfish, dragonflies, frogs, cranes, crabs, fireflies, sea turtles and manta rays, each with its own movement and personality.
 - 🖱️ **Interactive** — click empty space to feed the koi or startle the others. Some animals shy away from your cursor.
 - 🔍 **Glass search bar** — search with your default search engine or type a web address and press Enter.
-- ⭐ **Top sites** — your most visited sites appear as shortcuts under the search bar.
+- ⭐ **Shortcuts** — one to four rows of site tiles under the search bar: your most visited sites in Chrome, the same shortcuts as Firefox's own new tab page (pinned ones included) in Firefox.
 - 👋 **Greeting and clock** — a time-of-day greeting with your name, plus date and time (12 h or 24 h).
 - 🎛️ **Tweaks panel** — adjust speed, density, direction, size, cell size, ASCII trails, foreground blur and more.
 - 🎲 **Random animal mode** — a different animal on every new tab, never the same one twice in a row.
-- ☁️ **Synced settings** — your choices follow you across Chrome on every device signed in to the same profile.
+- ☁️ **Synced settings** — your choices follow you to every device signed in to the same Chrome profile or Firefox account.
 - ♿ **Accessible** — keyboard shortcuts for everything, and it slows down when your system's *reduce motion* setting is on.
 - 🪶 **Lightweight** — plain HTML, CSS and JavaScript. No frameworks, no build step, no network requests.
 
@@ -86,6 +86,21 @@ Then follow steps 3–6 above and select the cloned `Ascii-Animals-extension` fo
 
 It also works in **Microsoft Edge** (`edge://extensions`), **Brave** (`brave://extensions`), **Opera**, **Vivaldi** and **Arc**. The steps are the same: enable Developer mode, then *Load unpacked*.
 
+### Firefox
+
+Firefox needs its own build: it adds the add-on ID Firefox requires and drops the Chromium-only `favicon` permission. With [Node.js](https://nodejs.org) installed, run from the repository folder:
+
+```bash
+node scripts/build-firefox.mjs
+```
+
+This writes `dist/firefox/` and `dist/ascii-animals-firefox-vX.Y.Z.zip`. Firefox 140 or later is required.
+
+- **Try it (until Firefox restarts):** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...** and pick `dist/firefox/manifest.json`.
+- **Keep it installed:** regular Firefox only installs signed add-ons. Submit the zip to [addons.mozilla.org](https://addons.mozilla.org/developers/) to get it signed (choose *On your own* for a private, unlisted copy), then install the signed `.xpi`. On Firefox Developer Edition or Nightly you can instead set `xpinstall.signatures.required` to `false` in `about:config` and use **Install Add-on From File...** in `about:addons`.
+
+If Firefox tells you an extension changed your new tab page, keep the change.
+
 ### Updating
 
 - **ZIP install:** download the new release, replace the files in your folder, then click the ↻ reload icon on the extension's card in `chrome://extensions`.
@@ -99,7 +114,7 @@ Open `chrome://extensions` and click **Remove** on *ASCII Animals New Tab*. Your
 
 ### Choosing an animal
 
-Click an animal in the bar at the top of the page, or press its number key:
+Click the animal button in the top-left corner and pick one from the menu, or press its number key:
 
 | Key | Animal | What a click does |
 | :-: | --- | --- |
@@ -110,8 +125,11 @@ Click an animal in the bar at the top of the page, or press its number key:
 | `5` | 🐸 Frogs | They leap away. |
 | `6` | 🕊️ Cranes | They veer off course. |
 | `7` | 🦀 Crabs | They bolt away. They also scuttle away from your cursor. |
+| `8` | Fireflies | They flash and scatter. They also drift toward your cursor and circle it. |
+| `9` | Sea turtles | They paddle away with a strong stroke. |
+| `0` | Manta rays | They glide off. |
 
-You can also use the arrow keys, `Home` and `End` while the animal bar has focus.
+With the keyboard, focus the animal button and press `↓` to open the menu, move with `↑` `↓` `Home` `End`, pick with `Enter` and close with `Esc`.
 
 ### Searching
 
@@ -119,27 +137,28 @@ You can also use the arrow keys, `Home` and `End` while the animal bar has focus
 - Type a search and press **Enter** — it uses your browser's default search engine.
 - Type a web address like `github.com` or `localhost:3000` and press **Enter** to go straight there.
 
-> 💡 Chrome always puts the cursor in the address bar when you open a new tab, and extensions aren't allowed to take that focus away. Click the page or press `/` once it has focus.
+> 💡 Chrome and Firefox always put the cursor in the address bar when you open a new tab, and extensions aren't allowed to take that focus away. Click the page or press `/` once it has focus.
 
 ### Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| `1` – `7` | Switch animal |
+| `1` – `9`, `0` | Switch animal |
 | `/` | Focus the search box |
 | `Enter` | Search / open the typed address |
-| `Esc` | Close the Tweaks panel |
-| `←` `→` `Home` `End` | Move between animals in the picker |
+| `Esc` | Close the Tweaks panel or the animal menu |
+| `↑` `↓` `Home` `End` | Move through the animal menu |
 
 ## Tweaks (settings)
 
-Click **Tweaks** in the top-right corner to open the settings panel. Changes apply instantly and are saved with Chrome sync. **Reset** restores the defaults.
+Click **Tweaks** in the top-right corner to open the settings panel. Changes apply instantly and are saved with your browser's sync. **Reset** restores the defaults.
 
 | Section | Setting | What it does |
 | --- | --- | --- |
 | **You** | Your name | Adds your name to the greeting ("Good morning, Sam"). |
 | | 24-hour clock | Switches the clock between `1:40 PM` and `13:40`. |
-| | Show top sites | Shows or hides your most visited sites under the search bar. |
+| | Show shortcuts | Shows or hides the shortcut tiles under the search bar. |
+| | Shortcut rows | How many rows of shortcuts to show (1 to 4, up to 8 tiles a row). Narrow windows fit fewer tiles a row, and short windows drop the rows that would overlap the top bar. |
 | **New tab** | Random animal each new tab | Picks a different animal on every new tab, never the same twice in a row. Turn it off to go back to your own pick. |
 | **Interaction** | Tap reach | How far a click reaches (and how far koi notice food). |
 | | Startle strength | How strongly animals react to clicks. |
@@ -164,13 +183,13 @@ The extension asks for as little as possible:
 | `storage` | Saves your Tweaks settings and syncs them across your devices. |
 | `search` | Sends searches to **your** default search engine instead of a hard-coded one. |
 | `topSites` | Shows your most visited sites as shortcuts. |
-| `favicon` | Shows the little icons next to those shortcuts. |
+| `favicon` | Shows the little icons next to those shortcuts (Chromium only: Firefox includes them with the top sites). |
 
 ## Privacy
 
 - **No tracking, no analytics, no ads.**
 - **No network requests.** The fonts and all code ship inside the extension.
-- Settings are stored with `chrome.storage.sync`, which lives in your own Google account. Nothing is sent anywhere else.
+- Settings are stored with `storage.sync`, which lives in your own Google account (Chrome) or Firefox account. Nothing is sent anywhere else.
 - Your top sites are read locally to draw the shortcuts and never leave your browser.
 
 ## Project structure
@@ -183,6 +202,7 @@ Ascii-Animals-extension/
 ├── newtab.js           # Animals, rendering, interaction, settings
 ├── icons/              # Toolbar and store icons (16, 32, 48, 128 px)
 ├── fonts/              # Geist and Geist Mono (SIL Open Font License)
+├── scripts/            # build-firefox.mjs: packages the Firefox version into dist/
 └── docs/screenshots/   # Images used in this README
 ```
 
@@ -201,9 +221,11 @@ There's no build step. Edit the files and reload:
 2. Make your changes to `newtab.html`, `newtab.css` or `newtab.js`.
 3. Click ↻ **reload** on the extension's card in `chrome://extensions`, then open a new tab.
 
+For Firefox, run `node scripts/build-firefox.mjs` after each change, then click **Reload** on the add-on in `about:debugging`. The build copies the files, so edits to the repository don't show up until you rebuild.
+
 You can also open `newtab.html` directly in a browser for quick UI work. Chrome-only features (top sites, default search engine, synced settings) are skipped and settings fall back to `localStorage`.
 
-**Adding a new animal:** add an entry to the `ANIMALS` array in `newtab.js` with an `id`, `label`, colour palette, default `direction`/`spread`, a `hint` and its draw and behaviour functions. It shows up in the picker automatically, and number keys are assigned in order.
+**Adding a new animal:** add an entry to the `ANIMALS` array in `newtab.js` with an `id`, `label`, colour palette, a 13 x 13 pixel-art `icon` for the menu, default `direction`/`spread`, a `hint` and its draw and behaviour functions. It shows up in the animal menu automatically, and number keys are assigned in order.
 
 ## Troubleshooting
 
