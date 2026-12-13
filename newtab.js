@@ -84,7 +84,36 @@ const WHITE = [240, 244, 255];
    v is lateral. `prep` runs once per frame per animal.
    `icon` is the 13x13 pixel art shown in the animal menu: each letter in
    `rows` is a colour from `ink` ([r, g, b] or [r, g, b, alpha]), "." is empty.
+   `side: true` animals are drawn in profile (+u forward, +v down): they stay
+   upright and mirror when heading left instead of turning with their path.
    ========================================================================= */
+
+// unicorn manes, tails and sparkles
+const RAINBOW = [
+  [255, 122, 150],
+  [255, 178, 96],
+  [255, 226, 112],
+  [132, 224, 150],
+  [108, 186, 255],
+  [178, 140, 255],
+];
+const rainbowAt = (t) => RAINBOW[clamp((t * RAINBOW.length) | 0, 0, RAINBOW.length - 1)];
+// is (px, py) inside the triangle a-b-c?
+function inTri(px, py, ax, ay, bx, by, cx, cy) {
+  const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+  const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+  const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+// phoenix fire, from the white-hot core (h = 0) to the tips (h = 1)
+const fireColor = (P, h) => (h < 0.5 ? mix(P.core, P.mid, h * 2) : mix(P.mid, P.tip, Math.min(1, (h - 0.5) * 2)));
+// hip u, hip v, gait offset, near side
+const UNICORN_LEGS = [
+  [3.0, 1.6, 0, true],
+  [-3.4, 1.4, Math.PI, true],
+  [3.4, 1.4, 0.7, false],
+  [-3.0, 1.2, Math.PI + 0.7, false],
+];
 
 const ANIMALS = [
   {
@@ -817,6 +846,745 @@ const ANIMALS = [
       return hit(P.top, 1, 0.08, shade);
     },
   },
+  {
+    id: "unicorns",
+    label: "Unicorn",
+    swatch: [255, 150, 210],
+    icon: {
+      ink: { H: [250, 214, 110], E: [226, 220, 240], W: [240, 238, 250], k: [50, 36, 70], R: [255, 122, 150], O: [255, 178, 96], Y: [255, 226, 112], G: [132, 224, 150], B: [108, 186, 255], P: [178, 140, 255] },
+      rows: [
+        "...........H.",
+        "..........H..",
+        ".....E...H...",
+        "....RWWWWW...",
+        "...ROWWWkWW..",
+        "..ROYWWWWWWW.",
+        ".ROYGWWWWWWWW",
+        "ROYGBWWW.WWWW",
+        "OYGBPWWW..WW.",
+        "YGBP.WWW.....",
+        "GBP..WWW.....",
+        "BP...WWW.....",
+        "P....WWW.....",
+      ],
+    },
+    scale: 1.1,
+    radius: 12,
+    count: 7,
+    speed: 6.5,
+    turn: 1,
+    phaseRate: 6.5,
+    mode: "flow",
+    side: true,
+    rippleChars: "*+·",
+    hint: "Tap to send the unicorns galloping off in a burst of sparkles",
+    direction: 90,
+    spread: 0.2,
+    // a six-band rainbow streams from the rump; sparkles twinkle along its edges
+    rainbow: { at: [-4.6, -0.2], length: 34 },
+    trail: { chars: "*+·", color: [255, 246, 220], life: 1.4, at: [[-6, -3.4], [-6, 3.0]] },
+    variants: [
+      { coat: [240, 238, 250], shade: [196, 192, 222], horn: [250, 214, 110], hoof: [176, 164, 200] },
+      { coat: [252, 224, 238], shade: [216, 178, 204], horn: [255, 226, 140], hoof: [190, 150, 180] },
+      { coat: [224, 228, 255], shade: [178, 184, 226], horn: [240, 206, 120], hoof: [150, 156, 200] },
+    ],
+    prep(e) {
+      e.bob = -0.5 * Math.abs(Math.sin(e.phase)); // rises on each stride
+    },
+    wobble(e, t) {
+      return 0.22 * Math.sin(t * 0.5 + e.seed * 3);
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      v -= e.bob;
+      // horn: a thin golden spiral, pointing up and forward
+      const hu = u - 7.2;
+      const hv = v + 5.9;
+      const ht = hu * 0.581 - hv * 0.814;
+      if (ht > 0 && ht < 3.4 && Math.abs(hu * 0.814 + hv * 0.581) < 0.12 + 0.42 * (1 - ht / 3.4)) {
+        return hit(P.horn, 1, 0.4, ((ht * 2.6) | 0) & 1 ? 1.12 : 0.82);
+      }
+      if (ell(u, v, 7.45, -5.35, 0.32, 0.32) < 1) return hit([46, 34, 66]);
+      if (ell(u, v, 7.0, -5.0, 1.55, 1.15) < 1 || ell(u, v, 8.5, -4.35, 1.1, 0.8) < 1) return hit(P.coat, 1, 0.15);
+      if (segDist(u, v, 6.3, -5.8, 6.0, -7.0) < 0.42) return hit(P.shade);
+      // mane: rainbow locks along the back of the neck
+      const mt = clamp(((u - 6.2) * -3.3 + (v + 6.3) * 4.0) / 27.0, 0, 1);
+      const mx = lerp(6.2, 2.9, mt);
+      const my = lerp(-6.3, -2.3, mt);
+      if (Math.hypot(u - mx, v - my) < 0.85 + 0.35 * Math.sin(mt * 9 - e.phase * 1.5)) return hit(rainbowAt(mt), 1, 0.2);
+      if (segDist(u, v, 4.1, -1.2, 6.3, -4.6) < 1.35 || ell(u, v, 3.8, -0.4, 1.8, 2.0) < 1) return hit(P.coat, 1, 0.1);
+      if (ell(u, v, 0, 0, 5.3, 2.7) < 1) return hit(P.coat, 1, 0.12, v > 1.6 ? 0.86 : 1);
+      // tail: rainbow bands that stream back and wave
+      if (u < -4.4 && u > -10.8) {
+        const s = (-4.4 - u) / 6.4;
+        const vc = -1.2 + 2.6 * s * s + 0.8 * Math.sin(s * 5 - e.phase * 1.2) * s;
+        const hw = 1.25 - 0.55 * s;
+        if (Math.abs(v - vc) < hw) return hit(rainbowAt((v - vc + hw) / (2 * hw)), 1, 0.2);
+      }
+      // legs: near pair first so they sit in front of the far pair
+      for (const [x, y, off, near] of UNICORN_LEGS) {
+        const th = 0.6 * Math.sin(e.phase + off);
+        const fold = 0.95 * Math.max(0, Math.sin(e.phase + off + 1.4));
+        const kx = x + 2.1 * Math.sin(th);
+        const ky = y + 2.1 * Math.cos(th);
+        const th2 = x > 0 ? th - fold : th + fold * 0.8;
+        const fx = kx + 2.4 * Math.sin(th2);
+        const fy = ky + 2.4 * Math.cos(th2);
+        const shade = near ? 1 : 0.72;
+        if (segDist(u, v, x, y, kx, ky) < 0.62) return hit(P.coat, 1, 0, shade * 0.95);
+        if (segDist(u, v, kx, ky, fx, fy) < 0.45) {
+          return Math.hypot(u - fx, v - fy) < 0.6 ? hit(P.hoof, 1, 0, shade) : hit(P.coat, 1, 0, shade * 0.9);
+        }
+      }
+      return false;
+    },
+  },
+  {
+    id: "dragons",
+    label: "Dragon",
+    swatch: [232, 84, 52],
+    icon: {
+      ink: { W: [112, 30, 34], B: [176, 44, 38], Y: [236, 176, 96], h: [250, 204, 96], e: [255, 224, 90], f: [255, 150, 50], F: [255, 236, 150] },
+      rows: [
+        "..W....W.....",
+        "..WW..WW.....",
+        "..WWWWWW..h..",
+        "...WWWWW.hBB.",
+        "....WWW.BBeBF",
+        "...BBBBBBBBff",
+        "..BBBBBBB..Ff",
+        "BBYYYYYY....f",
+        "B..B...B.....",
+        "B............",
+        ".B...........",
+        "..BB.........",
+        ".............",
+      ],
+    },
+    scale: 1.05,
+    radius: 19,
+    count: 5,
+    speed: 5,
+    turn: 0.9,
+    phaseRate: 3.6,
+    mode: "flow",
+    side: true,
+    rippleChars: "*^",
+    hint: "Tap to make the dragons breathe fire",
+    onScare(e) {
+      e.fireUntil = simTime + 0.9;
+    },
+    direction: 90,
+    spread: 0.25,
+    trail: { chars: "°·.", color: [160, 140, 132], life: 1.2, at: [[-14, 1.6]] },
+    variants: [
+      { body: [176, 44, 38], belly: [236, 176, 96], wing: [112, 30, 34], spike: [250, 204, 96] },
+      { body: [52, 140, 76], belly: [196, 224, 124], wing: [30, 88, 54], spike: [232, 222, 120] },
+      { body: [92, 64, 140], belly: [196, 160, 236], wing: [58, 40, 96], spike: [210, 180, 255] },
+    ],
+    prep(e, sway, t) {
+      e.wing = lerp(-0.55, 1.15, 0.5 + 0.5 * Math.sin(e.phase)); // wing angle above level
+      e.speedMod = 0.8 + 0.35 * Math.max(0, -Math.cos(e.phase)); // the downstroke pushes
+      // a burst of fire every so often; a tap sets one off at once
+      const cycle = (t * 0.22 + e.seed * 0.013) % 1;
+      e.fire = t < (e.fireUntil || 0) ? 1 : cycle < 0.14 ? Math.sin((cycle / 0.14) * Math.PI) : 0;
+      e.t = t;
+    },
+    wobble(e, t) {
+      return 0.2 * Math.sin(t * 0.45 + e.seed * 2);
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      if (e.fire > 0.05 && u > 10.8) {
+        const d = u - 10.8;
+        const len = 7.5 * e.fire;
+        const cv = -2.4 + 0.12 * d + 0.25 * Math.sin(d * 1.7 - e.t * 14);
+        const w = 0.35 + 0.42 * d;
+        if (d < len && Math.abs(v - cv) < w) {
+          const heat = 1 - d / len;
+          const c = heat > 0.66 ? [255, 236, 150] : heat > 0.33 ? [255, 150, 50] : [220, 60, 36];
+          if (heat > 0.45 && Math.abs(v - cv) < w * 0.55) return hit(c, 0.95, 0.6, 1.1);
+          return glyph("*^~", c, 0.5 + 0.5 * heat);
+        }
+      }
+      if (segDist(u, v, 7.7, -3.7, 6.2, -5.1) < 0.32 || segDist(u, v, 8.4, -3.8, 7.4, -5.3) < 0.28) return hit(P.spike, 1, 0.2);
+      if (ell(u, v, 8.75, -3.25, 0.3, 0.26) < 1) return hit([255, 224, 90], 1, 0.6, 1.2);
+      if (ell(u, v, 8.3, -3.0, 1.75, 1.05) < 1 || ell(u, v, 10.0, -2.85, 1.25, 0.6) < 1) return hit(P.body, 1, 0.15);
+      if (ell(u, v, 9.7, -2.15 + 0.5 * e.fire, 1.15, 0.42) < 1) return hit(P.belly, 1, 0, 0.9);
+      if (segDist(u, v, 3.4, -0.6, 7.0, -2.7) < 1.1) return hit(P.body, 1, 0.1);
+      // the near wing: a membrane from shoulder to tip and back to the hip, scalloped
+      const tx = -1.8;
+      const ty = -1.4 - 8.8 * Math.sin(e.wing);
+      if (inTri(u, v, 1.4, -1.4, tx, ty, -3.4, -0.9)) {
+        const ex = -3.4 - tx;
+        const ey = -0.9 - ty;
+        const len = Math.hypot(ex, ey);
+        const q = clamp(((u - tx) * ex + (v - ty) * ey) / (len * len), 0, 1);
+        const edge = Math.abs((u - tx) * ey - (v - ty) * ex) / len;
+        if (edge >= 0.9 * Math.abs(Math.sin(q * Math.PI * 3))) {
+          if (segDist(u, v, 1.4, -1.4, tx, ty) < 0.4) return hit(P.body, 1, 0, 0.9);
+          return hit(P.wing, 0.95, 0.05, 0.85 + 0.25 * ((e.wing + 0.55) / 1.7));
+        }
+      }
+      if (ell(u, v, 0, 0, 4.6, 1.9) < 1) {
+        if (v > 0.7) return hit(P.belly, 1, 0.1, ((u * 1.4) | 0) & 1 ? 1 : 0.88);
+        return hit(P.body, 1, 0.15, vnoise(u * 0.9, v * 0.9, e.seed) > 0.66 ? 0.8 : 1);
+      }
+      if (Math.abs(u) < 4.2) {
+        const top = -1.9 * Math.sqrt(1 - sq(u / 4.6));
+        const tooth = 1 - Math.abs(((u * 0.9 + 10) % 1) * 2 - 1);
+        if (v < top && v > top - 0.9 * tooth) return hit(P.spike, 1, 0.2);
+      }
+      if (segDist(u, v, 2.0, 1.3, 2.9, 2.6) < 0.45 || segDist(u, v, -2.6, 1.2, -1.6, 2.7) < 0.5) return hit(P.body, 1, 0, 0.85);
+      // tail, waving, with a spade at the tip
+      if (u < -3.8 && u > -15.4) {
+        const s = Math.min(1, (-3.8 - u) / 10.7);
+        const cv = 0.3 + 1.2 * s + 0.9 * Math.sin(s * 4.5 - e.phase * 0.8) * s;
+        if (Math.abs(v - cv) < 1.25 * (1 - s) + 0.18) return hit(v - cv > 0.3 * (1 - s) ? P.belly : P.body, 1, 0.1);
+        const ce = 1.5 + 0.9 * Math.sin(4.5 - e.phase * 0.8);
+        if (Math.abs(u + 14.4) + Math.abs(v - ce) * 1.3 < 1.0) return hit(P.spike, 1, 0.2);
+      }
+      return false;
+    },
+  },
+  {
+    id: "phoenixes",
+    label: "Phoenix",
+    swatch: [255, 128, 40],
+    icon: {
+      ink: { C: [255, 244, 190], Y: [255, 214, 90], O: [255, 150, 48], R: [214, 48, 30] },
+      rows: [
+        "......Y......",
+        ".....YCY.....",
+        "R....OCO....R",
+        "RO..OOCOO..OR",
+        "ROOOOYCYOOOOR",
+        ".ROOYYCYYOOR.",
+        "..RROYCYORR..",
+        "....OYCYO....",
+        ".....OCO.....",
+        "....O.C.O....",
+        "...R..O..R...",
+        "..R...R...R..",
+        ".R....R....R.",
+      ],
+    },
+    scale: 1.15,
+    radius: 16,
+    count: 6,
+    speed: 5.2,
+    turn: 0.7,
+    phaseRate: 3.2,
+    mode: "flow",
+    rippleChars: "*^",
+    hint: "Tap to make the phoenixes flare",
+    onScare(e) {
+      e.flareAt = simTime;
+    },
+    direction: 30,
+    spread: 0.2,
+    trail: { chars: "*·'", color: [255, 150, 60], life: 1.4, at: [[-13, -1.2], [-13, 1.2], [-11, 0]] },
+    variants: [
+      { core: [255, 238, 150], mid: [255, 150, 48], tip: [214, 48, 30] },
+      { core: [224, 246, 255], mid: [96, 176, 255], tip: [64, 64, 220] },
+      { core: [255, 226, 255], mid: [224, 112, 255], tip: [132, 40, 204] },
+    ],
+    prep(e, sway, t) {
+      e.f = 0.55 + 0.45 * Math.cos(e.phase);
+      e.span = 4 + 9.5 * e.f;
+      e.t = t;
+      e.glow = 1 + 0.5 * clamp(1 - (t - (e.flareAt ?? -9)) / 1.2, 0, 1);
+    },
+    wobble(e, t) {
+      return 0.12 * Math.sin(t * 0.6 + e.seed * 3);
+    },
+    sample(u, v, e) {
+      const av = Math.abs(v);
+      const P = e.pal;
+      const flick = 0.82 + 0.36 * vnoise(u * 0.7 + e.t * 5, v * 0.7 - e.t * 3, e.seed);
+      if (u > 6.6 && u < 7.8 && av < 0.4 - (u - 6.6) * 0.3) return hit([250, 214, 120], 1, 0.3, e.glow);
+      if (ell(u, v, 5.9, 0, 0.95, 0.8) < 1) return ell(u, av, 6.2, 0.42, 0.18, 0.18) < 1 ? hit([40, 20, 10]) : hit(P.core, 1, 0.5, e.glow);
+      if (u > 3.4 && u < 5.2 && av < 0.3 + (5.2 - u) * 0.35) return glyph("^*", fireColor(P, 0.3 + (5.2 - u) * 0.3), 0.9);
+      if (ell(u, v, 2.0, 0, 3.4, 1.35) < 1) return hit(fireColor(P, (av / 1.35) * 0.5), 1, 0.4, e.glow * flick);
+      // tail: three streamers of flame
+      if (u < -1.0 && u > -14.5) {
+        const s = (-1.0 - u) / 13.5;
+        for (let k = -1; k <= 1; k++) {
+          const cv = k * (0.5 + 2.6 * s) + 0.7 * Math.sin(s * 6 - e.phase * 1.3 + k) * s;
+          if (Math.abs(v - cv) < 0.75 * (1 - s) + 0.2) {
+            if (s < 0.6) return hit(fireColor(P, 0.2 + s), 1, 0.3, e.glow * flick);
+            return glyph("~^*", fireColor(P, 0.3 + s * 0.7), (1 - s) * 1.6);
+          }
+        }
+      }
+      // wings: feathers of fire, hottest at the root
+      if (av >= 1.0 && av < 1.0 + e.span) {
+        const w = av - 1.0;
+        const s = w / e.span;
+        const uf = 3.0 - 1.8 * s;
+        const ub = -1.4 - 2.6 * s + 0.9 * Math.abs(Math.sin(w * 1.6));
+        if (u < uf && u > ub) {
+          if (s > 0.8 && u - ub < 0.8) return glyph("^*", fireColor(P, 1), 0.8);
+          return hit(fireColor(P, s * 0.85 + ((uf - u) / (uf - ub)) * 0.25), 1, 0.35, (0.78 + 0.22 * e.f) * e.glow * flick);
+        }
+      }
+      return false;
+    },
+  },
+  {
+    id: "ghosts",
+    label: "Ghost",
+    swatch: [200, 212, 255],
+    icon: {
+      ink: { G: [226, 232, 255], S: [160, 172, 226], k: [24, 26, 52] },
+      rows: [
+        ".............",
+        "....SGGGS....",
+        "...GGGGGGG...",
+        "..SGGGGGGGS..",
+        "..GGkkGkkGG..",
+        "..GGkkGkkGG..",
+        "..GGGGGGGGG..",
+        "..GGGGkGGGG..",
+        "..GGGGGGGGG..",
+        "..GGGGGGGGG..",
+        "..SGGGGGGGS..",
+        "..G.GG.GG.G..",
+        "..S..S..S..S.",
+      ],
+    },
+    scale: 1.45,
+    radius: 8,
+    count: 8,
+    speed: 2.2,
+    turn: 1.3,
+    phaseRate: 2.4,
+    mode: "wander",
+    side: true,
+    rippleChars: "oO",
+    hint: "The ghosts fade away when your cursor comes close",
+    retarget: [2, 5],
+    direction: 90,
+    spread: 1,
+    trail: { chars: "~·", color: [190, 200, 240], life: 1.2, at: [[-2.5, 4.2]] },
+    variants: [
+      { body: [226, 232, 255], shade: [160, 172, 226] },
+      { body: [204, 255, 224], shade: [120, 200, 160] },
+      { body: [234, 214, 255], shade: [170, 142, 226] },
+    ],
+    prep(e, sway, t) {
+      // they fade as the cursor comes near
+      let target = 1;
+      if (pointer.active) target = clamp((Math.hypot(pointer.x - e.x, pointer.y - e.y) / R.dpr - 60) / 220, 0.12, 1);
+      e.vis = e.vis === undefined ? target : lerp(e.vis, target, 0.08);
+      e.bob = 0.6 * Math.sin(t * 1.6 + e.seed);
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      v -= e.bob;
+      u += 0.35 * (v + 1); // the hem trails behind as it drifts
+      const a = 0.82 * e.vis;
+      if (ell(u, v, 1.1, -2.0, 0.42, 0.68) < 1 || ell(u, v, 2.35, -2.05, 0.38, 0.64) < 1) return hit([20, 22, 44], a);
+      const spooked = e.scared > 0.05;
+      if (ell(u, v, 1.9, -0.5, spooked ? 0.55 : 0.4, spooked ? 0.75 : 0.3) < 1) return hit([20, 22, 44], a);
+      if (ell(u, v, 3.2, 0.3, 1.1, 0.55) < 1) return hit(P.body, a, 0.1, 0.92);
+      const hw = 2.9;
+      if (Math.abs(u) > hw) return false;
+      const top = -2.2 - 2.4 * Math.sqrt(1 - sq(u / hw));
+      const hem = 3.4 + 0.6 * Math.sin(u * 2.1 - e.phase * 2);
+      if (v > hem && v < hem + 1.4 && ((u * 1.5 + 10) | 0) & 1) return glyph("~", P.shade, a * 0.6);
+      if (v < top || v > hem) return false;
+      return hit(Math.abs(u) > hw - 0.6 || v < top + 0.6 ? P.shade : P.body, a, 0.12);
+    },
+  },
+  {
+    id: "whales",
+    label: "Whale",
+    swatch: [86, 136, 204],
+    icon: {
+      ink: { W: [70, 100, 150], D: [44, 62, 96], P: [170, 190, 220], k: [16, 20, 30], s: [210, 230, 250, 0.85] },
+      rows: [
+        "...s.s.......",
+        "....s........",
+        "...s.s.......",
+        "............D",
+        ".WWWWWWW...DD",
+        "WWWWWWWWWW.DD",
+        "WkWWWWWWWWWWD",
+        "WWWWWWWWWWWD.",
+        ".PPPPPPPWWD..",
+        "..PPPPP......",
+        "....D........",
+        "...D.........",
+        ".............",
+      ],
+    },
+    scale: 1.2,
+    radius: 17,
+    count: 3,
+    speed: 2,
+    turn: 0.35,
+    phaseRate: 1.3,
+    mode: "flow",
+    rippleChars: "~o",
+    hint: "Tap to make the whales dive",
+    onScare(e) {
+      e.diveAt = simTime;
+    },
+    direction: 80,
+    spread: 0.3,
+    trail: { chars: "~-", color: [130, 170, 210], life: 1.8, at: [[-14, 0]] },
+    variants: [
+      { top: [86, 114, 162], pale: [178, 198, 228], dark: [58, 78, 116] },
+      { top: [112, 120, 136], pale: [210, 214, 224], dark: [76, 82, 96] },
+      { top: [70, 104, 124], pale: [170, 212, 222], dark: [46, 70, 86] },
+    ],
+    prep(e, sway, t) {
+      e.beat = Math.cos(e.phase);
+      e.dive = clamp(1 - (t - (e.diveAt ?? -9)) / 3.5, 0, 1);
+      const cycle = (t * 0.11 + e.seed * 0.0137) % 1;
+      e.spout = e.dive > 0 ? 0 : cycle < 0.09 ? cycle / 0.09 : 0; // rises from 0 to 1, then stops
+      e.speedMod = 1 + 0.8 * e.dive;
+    },
+    wobble(e, t) {
+      return 0.1 * Math.sin(t * 0.25 + e.seed);
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      const dim = 1 - 0.6 * e.dive; // diving: it sinks into the dark
+      const a = 1 - 0.45 * e.dive;
+      if (e.spout > 0) {
+        const r = Math.hypot(u - 8.6, v);
+        const out = 0.8 + 4.2 * e.spout;
+        if (r < out && r > out - 1.8) return glyph("o°.:", [210, 230, 250], (1 - e.spout) * 0.9 + 0.1);
+      }
+      const vv = v - 0.5 * Math.sin(e.phase) * sq(clamp((4 - u) / 16, 0, 1));
+      const av = Math.abs(vv);
+      let hw = 0;
+      if (u > 4) hw = 3.6 * Math.sqrt(Math.max(0, 1 - sq((u - 4) / 8.4)));
+      else if (u > -10.5) hw = 0.6 + 3.0 * Math.pow((u + 10.5) / 14.5, 1.1);
+      if (av < hw) {
+        if (u > 8.2 && u < 9.0 && av > 0.15 && av < 0.6) return hit(P.dark, a, 0, dim);
+        if (av > hw - 0.5) return hit(P.dark, a, 0, dim);
+        return hit(vnoise(u * 0.6, vv * 0.6, e.seed) > 0.72 ? P.pale : P.top, a, 0.12, dim * (av < 0.8 ? 1.08 : 1));
+      }
+      // long pectoral fins, rowing a little with the tail
+      const fx = 0.4 - 0.5 * e.beat;
+      if (u < 5.6 && av > 2) {
+        const d = segDist(u, av, 5.0, 2.9, fx, 10.0);
+        const q = clamp(((u - 5.0) * (fx - 5.0) + (av - 2.9) * 7.1) / (sq(fx - 5.0) + 50.41), 0, 1);
+        const w = 1.1 - 0.7 * q;
+        if (d < w) return hit(d > w - 0.4 ? P.pale : P.top, a, 0.1, dim);
+      }
+      // flukes: they foreshorten as the tail beats up and down
+      if (u < -10.0 && u > -15.5) {
+        const span = 5.6 * (0.72 + 0.28 * Math.abs(e.beat));
+        const s = av / span;
+        if (s < 1) {
+          const lead = -10.2 - 3.6 * Math.pow(s, 1.6);
+          const back = -12.6 - 1.2 * s + (s < 0.12 ? (0.12 - s) * 7 : 0);
+          if (u < lead && u > back) return hit(u - back < 0.45 ? P.dark : P.top, a, 0.1, dim * 0.95);
+        }
+      }
+      return false;
+    },
+  },
+  {
+    id: "sharks",
+    label: "Shark",
+    swatch: [120, 140, 164],
+    icon: {
+      ink: { S: [110, 124, 142], F: [80, 92, 108], P: [200, 208, 220], k: [16, 18, 22] },
+      rows: [
+        ".............",
+        "......F......",
+        ".....FF......",
+        "....FFF.....F",
+        "..SSSSSSSS.FF",
+        ".SkSSSSSSSSFF",
+        "SSSSSSSSSSSSF",
+        ".PPPPPPSSSS.F",
+        "..PPPP.F.....",
+        "........F....",
+        ".............",
+        ".............",
+        ".............",
+      ],
+    },
+    scale: 1.15,
+    radius: 13,
+    count: 5,
+    speed: 5,
+    turn: 1.5,
+    phaseRate: 3.2,
+    mode: "wander",
+    hoverDrawn: { near: 150, reach: 560, swirl: 1.6 },
+    rippleChars: "~",
+    hint: "The sharks circle your cursor",
+    retarget: [2, 5],
+    direction: 0,
+    spread: 1,
+    trail: { chars: "~-", color: [130, 170, 210], life: 1.4, at: [[-11, 0]] },
+    variants: [
+      { top: [132, 146, 164], fin: [100, 112, 128], eye: [16, 18, 22] },
+      { top: [96, 138, 190], fin: [70, 104, 150], eye: [14, 16, 24] },
+      { top: [156, 146, 124], fin: [120, 110, 92], eye: [16, 14, 12], hammer: true },
+    ],
+    prep(e) {
+      e.speedMod = 0.85 + 0.3 * Math.max(0, Math.cos(e.phase));
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      const vv = v - 0.9 * Math.sin(e.phase - u * 0.32) * sq(clamp((2 - u) / 11, 0, 1));
+      const av = Math.abs(vv);
+      if (P.hammer && u > 5.6 && u < 7.2 && av < 3.4) {
+        if (av > 2.7 && u > 6.0 && u < 6.8) return hit(P.eye);
+        return hit(P.top, 1, 0.1, av > 2.8 ? 0.85 : 1);
+      }
+      let hw = 0;
+      if (u > 1.5) hw = 1.95 * Math.sqrt(Math.max(0, 1 - sq((u - 1.5) / (P.hammer ? 5.8 : 7.0))));
+      else if (u > -8.4) hw = 0.38 + 1.57 * Math.pow((u + 8.4) / 9.9, 1.2);
+      if (av < hw) {
+        if (!P.hammer && u > 5.6 && u < 6.5 && av > hw - 0.75 && av < hw - 0.15) return hit(P.eye);
+        if (u > -2.0 && u < 1.8 && av < 0.38) return hit(P.fin, 1, 0, 0.9); // dorsal fin, seen from above
+        return hit(P.top, 1, 0.15, av > hw - 0.45 ? 0.82 : 1.04);
+      }
+      if (inTri(u, av, 2.6, 1.5, -1.8, 5.2, 0.0, 1.4)) return hit(P.fin);
+      if (u <= -8.0 && u > -12.2) {
+        const s = (-8 - u) / 4.2;
+        if (av < 0.45 + 0.9 * s && !(s > 0.6 && av < (s - 0.6) * 1.8)) return hit(P.fin);
+      }
+      return false;
+    },
+  },
+  {
+    id: "octopuses",
+    label: "Octopus",
+    swatch: [214, 88, 96],
+    icon: {
+      ink: { O: [204, 72, 64], o: [244, 150, 120], E: [250, 226, 150], k: [20, 16, 18] },
+      rows: [
+        "....OOOOO....",
+        "...OOoOOOO...",
+        "..OOOOOOoOO..",
+        "..OOOOOOOOO..",
+        "..OEkOOOEkO..",
+        "..OOOOOOOOO..",
+        "...OOOOOOO...",
+        ".O.O.O.O.O.O.",
+        "O..O.O.O.O..O",
+        ".O.O..O..O.O.",
+        "..O.O.O.O.O..",
+        ".O..O...O..O.",
+        ".............",
+      ],
+    },
+    scale: 1.1,
+    radius: 12,
+    count: 6,
+    speed: 2.4,
+    turn: 1.4,
+    phaseRate: 1.8,
+    mode: "wander",
+    rippleChars: "@%",
+    hint: "Tap to make the octopuses squirt ink",
+    onScare(e) {
+      inkPuff(e);
+    },
+    retarget: [2, 6],
+    direction: 0,
+    spread: 1,
+    trail: { chars: "°o.", color: [170, 200, 220], life: 1.4, at: [[-7, 0]] },
+    variants: [
+      { body: [204, 72, 64], spot: [244, 150, 120], eye: [250, 226, 150] },
+      { body: [140, 72, 176], spot: [206, 148, 236], eye: [236, 230, 170] },
+      { body: [212, 184, 104], spot: [70, 150, 255], eye: [250, 240, 190], rings: true },
+    ],
+    prep(e) {
+      e.spread = 0.5 + 0.45 * (0.5 + 0.5 * Math.sin(e.phase));
+      e.speedMod = 0.3 + 1.4 * Math.max(0, Math.cos(e.phase)); // a push each time the arms close
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      const av = Math.abs(v);
+      if (ell(u, av, 1.0, 1.7, 0.6, 0.55) < 1) return ell(u, av, 1.05, 1.75, 0.22, 0.4) < 1 ? hit([20, 16, 18]) : hit(P.eye);
+      const md = ell(u, v, 3.0, 0, 3.4, 2.3);
+      if (md < 1) {
+        const n = vnoise(u * 0.8, v * 0.8, e.seed);
+        if (P.rings) return hit(n > 0.6 && n < 0.7 ? P.spot : P.body, 1, 0.2);
+        return hit(n > 0.68 ? P.spot : P.body, 1, 0.2, md > 0.75 ? 0.85 : 1);
+      }
+      // eight arms trailing back from under the head, curling as they go
+      const bx = u - 0.2;
+      const r = Math.hypot(bx, v);
+      if (r <= 0.6) return hit(P.body);
+      const phi = Math.atan2(v, -bx);
+      for (let i = 0; i < 8; i++) {
+        if (r > 8.4 + 2.2 * hash2(i, 0, e.seed)) continue;
+        const base = ((i - 3.5) / 3.5) * e.spread * 1.9;
+        const curl = 0.45 * Math.sin(e.phase * 1.2 - r * 0.55 + i * 1.3) * (r / 10);
+        const w = (0.85 * (1 - r / 10.5) + 0.18) / Math.max(r, 0.8);
+        const d = Math.abs(angleDiff(phi, base + curl));
+        if (d < w) {
+          if (P.rings && hash2((r * 1.5) | 0, i, e.seed) > 0.6) return hit(P.spot);
+          return hit(P.body, 1, 0.1, d < w * 0.4 ? 1.05 : 0.85);
+        }
+      }
+      return false;
+    },
+  },
+  {
+    id: "axolotls",
+    label: "Axolotl",
+    swatch: [250, 160, 190],
+    icon: {
+      ink: { G: [236, 88, 128], B: [250, 196, 212], k: [24, 20, 26], m: [200, 120, 140] },
+      rows: [
+        ".............",
+        "G.G.......G.G",
+        ".GG.......GG.",
+        "GGGBBBBBBBGGG",
+        ".GBBBBBBBBBG.",
+        "GGBkBBBBBkBGG",
+        ".GBBBBBBBBBG.",
+        "..BBBmmmBBB..",
+        "...BBBBBBB...",
+        "....B...B....",
+        ".............",
+        ".............",
+        ".............",
+      ],
+    },
+    scale: 1.35,
+    radius: 11,
+    count: 7,
+    speed: 2.2,
+    turn: 1.6,
+    phaseRate: 4,
+    mode: "wander",
+    rippleChars: "°o",
+    hint: "Tap to make the axolotls wiggle away",
+    retarget: [2, 5],
+    direction: 0,
+    spread: 1,
+    trail: { chars: "°o.", color: [200, 200, 230], life: 1.3, at: [[-9, 0]] },
+    variants: [
+      { body: [250, 196, 212], gill: [236, 88, 128], fin: [255, 226, 234] },
+      { body: [250, 214, 132], gill: [240, 132, 72], fin: [255, 236, 190] },
+      { body: [104, 98, 120], gill: [176, 84, 128], fin: [150, 142, 166] },
+      { body: [180, 190, 244], gill: [122, 108, 226], fin: [214, 218, 252] },
+    ],
+    prep(e) {
+      e.speedMod = 0.4 + 0.9 * Math.max(0, Math.sin(e.phase * 0.5)); // swims in spurts
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      const vv = v - 0.8 * Math.sin(e.phase - u * 0.6) * sq(clamp((-1 - u) / 8, 0, 1));
+      const av = Math.abs(vv);
+      // feathery gills, three a side
+      for (let g = 0; g < 3; g++) {
+        const ang = 0.35 + g * 0.5 + 0.12 * Math.sin(e.phase * 0.7 + g);
+        const gx = -Math.sin(ang) * 2.8;
+        const gy = Math.cos(ang) * 2.8;
+        const d = segDist(u, av, 3.4, 1.8, 3.4 + gx, 1.8 + gy);
+        if (d < 0.42) return hit(P.gill, 1, 0.2);
+        const along = ((u - 3.4) * gx + (av - 1.8) * gy) / 7.84;
+        if (d < 0.95 && along > 0.15 && Math.sin(along * 22) > 0) return hit(P.gill, 0.75, 0, 0.85);
+      }
+      if (ell(u, vv, 4.1, 0, 1.9, 2.2) < 1) return ell(u, av, 4.7, 1.45, 0.28, 0.28) < 1 ? hit([24, 20, 26]) : hit(P.body, 1, 0.2);
+      if (ell(u, vv, -0.5, 0, 3.6, 1.35) < 1) return hit(P.body, 1, 0.15, av < 0.4 ? 1.06 : 1);
+      if (segDist(u, av, 1.5, 1.1, 2.3, 2.6) < 0.38 || segDist(u, av, -2.4, 1.0, -1.8, 2.5) < 0.38) return hit(P.body, 1, 0, 0.88);
+      if (u < -3.6 && u > -10) {
+        const s = (-3.6 - u) / 6.4;
+        if (av < 0.9 * (1 - s) + 0.2) return hit(P.body, 1, 0.1, 0.95);
+        if (av < 1.6 * (1 - s * 0.6)) return hit(P.fin, 0.6);
+      }
+      return false;
+    },
+  },
+  {
+    id: "elves",
+    label: "Elf",
+    swatch: [90, 200, 110],
+    icon: {
+      ink: { b: [250, 214, 110], H: [200, 40, 50], w: [240, 240, 240], S: [240, 200, 170], E: [226, 178, 148], k: [30, 24, 30], m: [130, 40, 52] },
+      rows: [
+        "........b....",
+        ".......HH....",
+        "......HHH....",
+        ".....HHHH....",
+        "....HHHHHH...",
+        "...wwwwwwww..",
+        "E..SSSSSSS..E",
+        ".EESkSSSkSEE.",
+        "..ESSSSSSSE..",
+        "...SmSSSmS...",
+        "....SmmmS....",
+        ".....SSS.....",
+        ".............",
+      ],
+    },
+    scale: 1.5,
+    radius: 9,
+    count: 9,
+    speed: 6.5,
+    turn: 2.6,
+    phaseRate: 9,
+    mode: "wander",
+    side: true,
+    sneaky: true,
+    rippleChars: "hi",
+    hint: "Keep still and the elves sneak up on you. Move, and they scatter",
+    retarget: [1, 3],
+    direction: 90,
+    spread: 1,
+    trail: { chars: "*·", color: [250, 214, 110], life: 0.9, at: [[-2.4, -8]] },
+    variants: [
+      { tunic: [56, 150, 72], hat: [200, 40, 50], skin: [240, 200, 170], stripe: [236, 236, 236] },
+      { tunic: [190, 46, 52], hat: [48, 140, 70], skin: [204, 152, 112], stripe: [250, 214, 110] },
+      { tunic: [70, 96, 190], hat: [140, 60, 170], skin: [150, 102, 74], stripe: [236, 236, 236] },
+    ],
+    prep(e, sway, t) {
+      e.bob = -1.1 * Math.abs(Math.sin(e.phase * 0.5)); // a bouncy little run
+      e.flop = 0.5 * Math.sin(t * 3 + e.seed); // the tip of the hat flops about
+    },
+    sample(u, v, e) {
+      const P = e.pal;
+      v -= e.bob;
+      // pointy hat with a bell on the end
+      const hx = -2.6 + e.flop;
+      if (ell(u, v, hx - 0.1, -8.4, 0.45, 0.45) < 1) return hit([250, 214, 110], 1, 0.6, 1.15);
+      if (inTri(u, v, -1.3, -4.1, 1.5, -4.1, hx, -8.1)) return hit(P.hat, 1, 0.15);
+      if (Math.abs(v + 4.1) < 0.4 && u > -1.5 && u < 1.7) return hit([240, 240, 240]);
+      // head: a pointed ear, a sly eye, a grin and a pointy nose
+      if (inTri(u, v, -0.4, -3.6, -0.4, -2.7, -2.5, -4.4)) return hit(mix(P.skin, [120, 70, 60], 0.15));
+      if (ell(u, v, 0.9, -3.25, 0.22, 0.28) < 1) return hit([30, 24, 30]);
+      if (segDist(u, v, 0.6, -2.45, 1.3, -2.75) < 0.2) return hit([130, 40, 52]);
+      if (ell(u, v, 1.5, -3.0, 0.45, 0.28) < 1 || ell(u, v, 0.2, -3.1, 1.25, 1.1) < 1) return hit(P.skin, 1, 0.1);
+      // arms swing as it runs
+      const sw = 0.9 * Math.sin(e.phase);
+      if (segDist(u, v, 0.1, -1.6, 0.1 + 1.6 * Math.sin(sw), -1.6 + 1.6 * Math.cos(sw)) < 0.32) return hit(P.tunic, 1, 0, 0.85);
+      // tunic with a belt
+      const half = 0.85 + 0.35 * clamp((v + 2) / 2.8, 0, 1);
+      if (v > -2.1 && v < 0.8 && Math.abs(u) < half) {
+        if (Math.abs(v + 0.3) < 0.22) return Math.abs(u) < 0.3 ? hit([250, 214, 110]) : hit([70, 46, 30]);
+        return hit(P.tunic, 1, 0.12);
+      }
+      // striped legs and curly shoes
+      for (const side of [1, -1]) {
+        const a = 0.65 * Math.sin(e.phase) * side;
+        const fx = 1.9 * Math.sin(a);
+        const fy = 0.8 + 1.9 * Math.cos(a);
+        const shade = side > 0 ? 1 : 0.75;
+        if (ell(u, v, fx + 0.45, fy + 0.2, 0.75, 0.32) < 1 || ell(u, v, fx + 1.15, fy - 0.15, 0.22, 0.22) < 1) return hit(P.hat, 1, 0, shade * 0.9);
+        if (segDist(u, v, 0, 0.8, fx, fy) < 0.32) {
+          const stripe = ((Math.hypot(u, v - 0.8) * 2.4) | 0) & 1;
+          return hit(stripe ? P.stripe : P.tunic, 1, 0, shade);
+        }
+      }
+      return false;
+    },
+  },
 ];
 
 const ANIMAL_BY_ID = Object.fromEntries(ANIMALS.map((a) => [a.id, a]));
@@ -848,6 +1616,11 @@ const DEFAULTS = {
   random: false,
   reach: 220,
   scare: 1,
+  splatter: true,
+  blood: true,
+  weather: false, // off until asked for: it is the only thing that goes online
+  weatherCity: "",
+  fahrenheit: /^en-US$/i.test(navigator.language),
   tune: defaultTune(),
 };
 
@@ -890,6 +1663,7 @@ function sanitizeSettings(raw) {
     else if (typeof def === "string") s[key] = typeof v === "string" ? v : def;
   }
   s.name = s.name.slice(0, 40);
+  s.weatherCity = s.weatherCity.slice(0, 60);
   if (!ANIMAL_BY_ID[s.animal]) s.animal = DEFAULTS.animal;
 
   const tune = raw.tune && typeof raw.tune === "object" ? raw.tune : {};
@@ -983,6 +1757,10 @@ function resize() {
   R.tLife = new Float32Array(n);
   R.tChar = new Uint8Array(n);
   R.tCol = new Uint8Array(n * 3);
+  R.stain = new Float32Array(n);
+  R.stamp = new Uint32Array(n);
+  stains.length = 0;
+  for (const e of entities) e.ribbon = null; // ribbons are kept in cells, which just changed
 
   R.font = `600 ${Math.round(R.cell * 1.02)}px "Geist Mono", ui-monospace, monospace`;
   drawOverlay();
@@ -1011,7 +1789,7 @@ let bokehs = [];
 let seedCounter = 1;
 let simTime = 0;
 let current = DEFAULTS.animal; // the animal shown in this tab (can differ from the saved pick in random mode)
-const pointer = { x: -1e9, y: -1e9, active: false };
+const pointer = { x: -1e9, y: -1e9, active: false, movedAt: 0 };
 const foods = []; // koi pellets: { x, y, vx, vy, age, life, tint }
 const ripples = []; // tap feedback: { x, y, age, dur, maxR, chars, color }
 
@@ -1047,6 +1825,9 @@ function makeEntity(A, opts = {}) {
     scared: 0,
     scareX: 0,
     scareY: 0,
+    heat: 0, // taps that landed on it lately; too many and it bursts
+    ribbon: null, // unicorns: recent path of the rainbow, in cells
+    ribbonLen: 0,
   };
   e.heading = e.target = dirRad + (A.mode === "flow" ? e.baseOff * Math.PI * tune.spread * 0.35 : rand(-1, 1) * Math.PI * tune.spread);
   return e;
@@ -1109,6 +1890,7 @@ function tap(x, y) {
   const A = ANIMAL_BY_ID[current];
   const pale = mix(A.swatch, WHITE, 0.55);
   hideHint();
+  if (settings.splatter && overTap(x, y)) return;
 
   if (A.feeds) {
     const n = 6 + ((Math.random() * 4) | 0);
@@ -1140,6 +1922,287 @@ function tap(x, y) {
   addRipple(x, y, { dur: 0.75, maxR: Math.max(4, (reach / R.cell) * 0.45), chars: A.rippleChars || "·", color: pale });
 }
 
+/* ---------- over-tapping: animals burst ---------- */
+
+const HEAT_LIMIT = 3.6; // taps on one animal before it bursts...
+const HEAT_COOL = 1.2; // ...minus this many per second, so only fast taps add up
+const BLOOD = [
+  [150, 12, 24],
+  [186, 22, 32],
+  [118, 8, 18],
+  [204, 40, 44],
+];
+const DROPS = "',.:;·";
+const gore = []; // flying bits: { x, y, vx, vy, age, life, col, ch, chunk }
+const stains = []; // indices of cells with blood on them; R.stain holds how much
+
+function blendCell(buf, idx, c, a) {
+  const p = buf[idx];
+  const r = clamp(lerp(p & 255, c[0], a), 0, 255) | 0;
+  const g = clamp(lerp((p >>> 8) & 255, c[1], a), 0, 255) | 0;
+  const b = clamp(lerp((p >>> 16) & 255, c[2], a), 0, 255) | 0;
+  buf[idx] = (255 << 24) | (b << 16) | (g << 8) | r;
+}
+
+function addStain(i, j, amount) {
+  if (i < 0 || j < 0 || i >= R.cols || j >= R.rows) return;
+  const idx = j * R.cols + i;
+  if (R.stain[idx] <= 0) stains.push(idx);
+  R.stain[idx] = Math.min(1, R.stain[idx] + amount);
+}
+
+function clearGore() {
+  gore.length = 0;
+  for (const idx of stains) R.stain[idx] = 0;
+  stains.length = 0;
+}
+
+// Counts a tap on every animal under it; returns true if one burst.
+function overTap(x, y) {
+  let burst = false;
+  for (const e of entities) {
+    if (e.leaving) continue;
+    if (Math.hypot(e.x - x, e.y - y) > e.A.radius * scaleFor(e) * R.cell * 0.7) continue;
+    e.heat += 1;
+    if (e.heat >= HEAT_LIMIT) {
+      explode(e);
+      burst = true;
+    }
+  }
+  return burst;
+}
+
+function explode(e) {
+  const A = e.A;
+  const k = scaleFor(e);
+  const size = A.radius * k * R.cell;
+  e.leaving = true;
+  e.fade = 0;
+  e.heat = 0;
+
+  // blood, plus chunks in the animal's own colours (and a rainbow, for unicorns);
+  // with the blood effect off, only the colourful chunks
+  const bloody = settings.blood;
+  const parts = Object.values(e.pal).filter(Array.isArray);
+  if (A.rainbow) parts.push(...RAINBOW);
+  const n = Math.round(clamp(30 + A.radius * k * 4, 40, 110));
+  for (let q = 0; q < n; q++) {
+    const a = rand(0, TAU);
+    const speed = Math.pow(Math.random(), 0.6) * size * rand(2.5, 5);
+    const chunk = !bloody || Math.random() < 0.3;
+    const r0 = size * 0.2 * Math.random();
+    gore.push({
+      x: e.x + Math.cos(a) * r0,
+      y: e.y + Math.sin(a) * r0,
+      vx: Math.cos(a) * speed,
+      vy: Math.sin(a) * speed,
+      age: 0,
+      life: rand(0.35, 1.1),
+      col: chunk ? pick(parts) : pick(BLOOD),
+      ch: Math.random() < (chunk ? 0.2 : 0.45) ? pick(DROPS) : null,
+      chunk,
+      blood: bloody,
+    });
+  }
+  while (gore.length > 600) gore.shift();
+
+  // a pool where it was
+  if (bloody) {
+    const ci = e.x / R.cell;
+    const cj = e.y / R.cell;
+    const rr = Math.max(1.5, A.radius * k * 0.35);
+    for (let j = Math.floor(cj - rr); j <= Math.ceil(cj + rr); j++) {
+      for (let i = Math.floor(ci - rr); i <= Math.ceil(ci + rr); i++) {
+        const d = Math.hypot(i + 0.5 - ci, j + 0.5 - cj) / rr;
+        if (d < 1 && vnoise(i * 0.7, j * 0.7, e.seed) > d * 0.6) addStain(i, j, rand(0.7, 1));
+      }
+    }
+  }
+
+  // a shock wave, and the others flee
+  const wave = bloody ? [220, 40, 50] : mix(A.swatch, WHITE, 0.4);
+  addRipple(e.x, e.y, { dur: 0.8, maxR: Math.max(5, A.radius * k * 0.9), chars: "*#%", color: wave });
+  for (const o of entities) {
+    if (o === e || o.leaving) continue;
+    const dx = o.x - e.x;
+    const dy = o.y - e.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const lim = size * 4;
+    if (d > lim) continue;
+    o.scared = Math.max(o.scared, 0.6 + 0.4 * (1 - d / lim));
+    o.scareX = dx / d;
+    o.scareY = dy / d;
+  }
+  syncPopulation(); // another one wanders in to take its place
+}
+
+// octopus ink: a dark puff blown out behind it, which drifts and clears
+const INK = [
+  [64, 58, 92],
+  [48, 44, 70],
+  [86, 78, 118],
+];
+function inkPuff(e) {
+  for (let q = 0; q < 26; q++) {
+    const a = e.heading + Math.PI + rand(-0.9, 0.9);
+    const speed = rand(0.5, 2.2) * R.cell * 6;
+    gore.push({
+      x: e.x,
+      y: e.y,
+      vx: Math.cos(a) * speed,
+      vy: Math.sin(a) * speed,
+      age: 0,
+      life: rand(0.8, 1.8),
+      col: pick(INK),
+      ch: Math.random() < 0.5 ? pick("@%&#") : null,
+      chunk: true,
+      blood: false,
+    });
+  }
+  while (gore.length > 600) gore.shift();
+}
+
+function stepGore(dt) {
+  const drag = Math.pow(0.04, dt);
+  for (let n = gore.length - 1; n >= 0; n--) {
+    const g = gore[n];
+    g.age += dt;
+    g.x += g.vx * dt;
+    g.y += g.vy * dt;
+    g.vx *= drag;
+    g.vy *= drag;
+    if (g.age < g.life) continue;
+    // it lands: a drop leaves a stain, a chunk a smaller one
+    if (g.blood) addStain(Math.floor(g.x / R.cell), Math.floor(g.y / R.cell), g.chunk ? 0.35 : rand(0.5, 0.9));
+    gore.splice(n, 1);
+  }
+  // blood dries and fades over about 15 seconds
+  for (let n = stains.length - 1; n >= 0; n--) {
+    const idx = stains[n];
+    const left = R.stain[idx] - dt / 15;
+    if (left > 0) {
+      R.stain[idx] = left;
+      continue;
+    }
+    R.stain[idx] = 0;
+    stains[n] = stains[stains.length - 1];
+    stains.pop();
+  }
+}
+
+// fresh blood is bright, drying blood darkens
+function drawStains(buf) {
+  for (const idx of stains) {
+    const s = R.stain[idx];
+    const jit = 0.85 + 0.3 * hash2(idx, 3, 9);
+    blendCell(buf, idx, [lerp(64, 158, s) * jit, lerp(6, 14, s), lerp(10, 24, s)], Math.min(0.92, 0.35 + s));
+  }
+}
+
+// the flying bits, above the animals
+function drawGore(buf) {
+  const occ = R.occ;
+  for (const g of gore) {
+    const i = Math.floor(g.x / R.cell);
+    const j = Math.floor(g.y / R.cell);
+    if (i < 0 || j < 0 || i >= R.cols || j >= R.rows) continue;
+    if (g.ch) {
+      glyphs.push(i, j, 32767, g.col[0], g.col[1], g.col[2], 0.95, g.ch);
+      continue;
+    }
+    const idx = j * R.cols + i;
+    blendCell(buf, idx, g.col, 1);
+    occ[idx] = 32000;
+  }
+}
+
+/* ---------- unicorn rainbows ---------- */
+
+// Records where the rainbow leaves the unicorn, once it has moved far enough.
+function trackRibbon(e) {
+  const rb = e.A.rainbow;
+  if (!rb || e.bokeh) return;
+  const k = scaleFor(e);
+  const { ang, flip } = spritePose(e);
+  const c = Math.cos(ang);
+  const s = Math.sin(ang);
+  const tu = rb.at[0];
+  const tv = rb.at[1] + (e.bob || 0);
+  const x = e.x / R.cell + (tu * c - tv * s) * k * flip;
+  const y = e.y / R.cell + (tu * s + tv * c) * k;
+  if (!e.ribbon) {
+    e.ribbon = [];
+    e.ribbonLen = 0;
+  }
+  const pts = e.ribbon;
+  const last = pts[pts.length - 1];
+  if (last) {
+    const d = Math.hypot(x - last.x, y - last.y);
+    if (d < 0.35) return;
+    if (d > 6) {
+      // it wrapped round the edge of the screen: start a new rainbow
+      pts.length = 0;
+      e.ribbonLen = 0;
+    } else {
+      e.ribbonLen += d;
+    }
+  }
+  pts.push({ x, y });
+  const max = rb.length * k;
+  while (pts.length > 2) {
+    const first = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    if (e.ribbonLen - first < max) break;
+    e.ribbonLen -= first;
+    pts.shift();
+  }
+}
+
+// Six bands along the recorded path, red on top, fading towards the far end.
+let stampId = 0;
+function drawRibbons(buf) {
+  stampId = (stampId + 1) >>> 0 || 1;
+  const stamp = R.stamp;
+  for (const e of entities) {
+    const pts = e.ribbon;
+    if (!e.A.rainbow || !pts || pts.length < 2) continue;
+    const k = scaleFor(e);
+    const half = 3 * Math.max(0.75, k * 0.85);
+    const max = e.A.rainbow.length * k;
+    const bright = lerp(0.45, 1, e.z) * e.fade;
+    let along = 0;
+    for (let n = pts.length - 1; n > 0 && along < max; n--) {
+      const a = pts[n];
+      const dx = pts[n - 1].x - a.x;
+      const dy = pts[n - 1].y - a.y;
+      const len = Math.hypot(dx, dy);
+      if (len <= 0) continue;
+      let nx = -dy / len;
+      let ny = dx / len;
+      if (ny > 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      for (let t = 0; t < len; t += 0.5) {
+        const left = 1 - (along + t) / max;
+        if (left <= 0) break;
+        const px = a.x + (dx * t) / len;
+        const py = a.y + (dy * t) / len;
+        const alpha = Math.min(1, left * 1.6) * 0.9 * bright;
+        for (let o = -half; o <= half; o += 0.5) {
+          const i = Math.floor(px + nx * o);
+          const j = Math.floor(py + ny * o);
+          if (i < 0 || j < 0 || i >= R.cols || j >= R.rows) continue;
+          const idx = j * R.cols + i;
+          if (stamp[idx] === stampId) continue; // the newest, most solid bit of rainbow wins
+          stamp[idx] = stampId;
+          blendCell(buf, idx, RAINBOW[clamp((((half - o) / (2 * half)) * 6) | 0, 0, 5)], alpha);
+        }
+      }
+      along += len;
+    }
+  }
+}
+
 /* ---------- simulation ---------- */
 
 function step(dt) {
@@ -1162,6 +2225,7 @@ function step(dt) {
 
   for (const r of ripples) r.age += dt;
   while (ripples.length && ripples[0].age > ripples[0].dur) ripples.shift();
+  stepGore(dt);
 
   for (const e of all) {
     const A = e.A;
@@ -1170,6 +2234,7 @@ function step(dt) {
 
     e.fade = e.leaving ? Math.max(0, e.fade - dt / 0.6) : Math.min(1, e.fade + dt / 0.9);
     if (e.scared > 0) e.scared = Math.max(0, e.scared - dt / 1.4);
+    if (e.heat > 0) e.heat = Math.max(0, e.heat - dt * HEAT_COOL);
     const scare = e.scared * settings.scare;
 
     e.speedMod = 1;
@@ -1270,19 +2335,41 @@ function step(dt) {
       }
     }
 
-    // fireflies: drift toward the cursor, then circle it rather than pile onto it
+    // fireflies and sharks: drift toward the cursor, then circle it rather than
+    // pile onto it. `hoverDrawn` can set the reach, the distance kept and the swirl.
     if (A.hoverDrawn && pointer.active && !e.bokeh) {
+      const hd = A.hoverDrawn;
       const px = pointer.x - e.x;
       const py = pointer.y - e.y;
       const d = Math.hypot(px, py);
-      const lim = 340 * R.dpr;
-      const near = 70 * R.dpr;
+      const lim = (hd.reach || 340) * R.dpr;
+      const near = (hd.near || 70) * R.dpr;
       if (d > 0 && d < lim) {
         const w = d > near ? 1.7 * (1 - d / lim) : -1.4 * (1 - d / near);
-        const swirl = 0.8 * (1 - d / lim);
+        const swirl = (hd.swirl || 0.8) * (1 - d / lim);
         dx += (px / d) * w - (py / d) * swirl;
         dy += (py / d) * w + (px / d) * swirl;
         turnMul *= 1.6;
+      }
+    }
+
+    // elves: creep up on a cursor that keeps still, scatter as soon as it moves
+    if (A.sneaky && pointer.active && !e.bokeh) {
+      const px = pointer.x - e.x;
+      const py = pointer.y - e.y;
+      const d = Math.hypot(px, py);
+      const still = performance.now() - pointer.movedAt > 700;
+      const lim = (still ? 520 : 260) * R.dpr;
+      const near = 46 * R.dpr;
+      if (d > 0 && d < lim) {
+        const w = still ? (d > near ? 2.4 * (1 - d / lim) + 0.6 : -0.8) : -3.5 * (1 - d / lim);
+        dx += (px / d) * w;
+        dy += (py / d) * w;
+        if (still && d < near * 2) boost *= 0.35; // tiptoe the last bit
+        if (!still) {
+          boost *= 1 + 1.5 * (1 - d / lim);
+          turnMul *= 2.5;
+        }
       }
     }
 
@@ -1321,6 +2408,21 @@ function step(dt) {
 
 const glyphs = [];
 
+// How a sprite sits on screen: top-down animals turn with their heading;
+// side-view ones mirror to face left or right and only tilt with the slope.
+const pose = { ang: 0, flip: 1 };
+function spritePose(e) {
+  const A = e.A;
+  if (!A.side) {
+    pose.ang = e.heading + (A.facing || 0);
+    pose.flip = 1;
+  } else {
+    pose.flip = Math.cos(e.heading) < 0 ? -1 : 1;
+    pose.ang = clamp(angleDiff(pose.flip > 0 ? e.heading : Math.PI - e.heading, 0), -0.3, 0.3);
+  }
+  return pose;
+}
+
 function rasterize(e, order, buf, transparentBg) {
   const A = e.A;
   const k = scaleFor(e);
@@ -1333,10 +2435,11 @@ function rasterize(e, order, buf, transparentBg) {
   const j1 = Math.min(R.rows - 1, Math.ceil(cy + rad));
   if (i0 > i1 || j0 > j1) return;
 
-  const ang = e.heading + (A.facing || 0);
+  const { ang, flip } = spritePose(e);
   const cs = Math.cos(ang) / k;
   const sn = Math.sin(ang) / k;
   const bright = e.bokeh ? 1 : lerp(0.38, 1, e.z);
+  const flush = clamp((e.heat - 0.8) / HEAT_LIMIT, 0, 0.65);
   const fade = e.fade;
   const tick = (simTime * 5) | 0;
   const cols = R.cols;
@@ -1345,7 +2448,7 @@ function rasterize(e, order, buf, transparentBg) {
   for (let j = j0; j <= j1; j++) {
     const dy = j + 0.5 - cy;
     for (let i = i0; i <= i1; i++) {
-      const dx = i + 0.5 - cx;
+      const dx = (i + 0.5 - cx) * flip;
       const u = dx * cs + dy * sn;
       const v = -dx * sn + dy * cs;
       if (!A.sample(u, v, e)) continue;
@@ -1369,6 +2472,11 @@ function rasterize(e, order, buf, transparentBg) {
         r = lerp(r, 245, 0.65);
         g = lerp(g, 248, 0.65);
         b = lerp(b, 255, 0.65);
+      }
+      if (flush > 0) {
+        r = lerp(r, 236, flush);
+        g = lerp(g, settings.blood ? 36 : 236, flush);
+        b = lerp(b, settings.blood ? 44 : 236, flush);
       }
 
       if (transparentBg) {
@@ -1396,12 +2504,12 @@ function emitTrails(e, dt) {
   const A = e.A;
   const tr = A.trail;
   const k = scaleFor(e);
-  const ang = e.heading + (A.facing || 0);
+  const { ang, flip } = spritePose(e);
   const c = Math.cos(ang);
   const s = Math.sin(ang);
   e.trailFlip = (e.trailFlip + 1) % tr.at.length;
   const [tu, tv] = tr.at[e.trailFlip];
-  const wx = e.x / R.cell + (tu * c - tv * s) * k;
+  const wx = e.x / R.cell + (tu * c - tv * s) * k * flip;
   const wy = e.y / R.cell + (tu * s + tv * c) * k;
   const i = Math.floor(wx);
   const j = Math.floor(wy);
@@ -1426,12 +2534,17 @@ function render(dt) {
   R.occ.fill(-1);
   glyphs.length = 0;
 
+  drawStains(buf);
+  for (const e of entities) trackRibbon(e);
+  drawRibbons(buf);
+
   const sorted = entities.slice().sort((a, b) => a.z - b.z);
   for (let n = 0; n < sorted.length; n++) {
     rasterize(sorted[n], n, buf, false);
     emitTrails(sorted[n], dt);
   }
   drawFood(buf);
+  drawGore(buf);
 
   R.loCtx.putImageData(R.img, 0, 0);
   ctx.imageSmoothingEnabled = false;
@@ -1601,13 +2714,19 @@ function setupComposer() {
     ev.preventDefault();
     const text = input.value.trim();
     if (!text) return;
+    const webSearch = () => (window.location.href = `https://www.google.com/search?q=${encodeURIComponent(text)}`);
     if (looksLikeUrl(text)) {
       const local = /^(localhost|127\.|\d{1,3}(\.\d{1,3}){3})/i.test(text);
       window.location.href = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `${local ? "http" : "https"}://${text}`;
     } else if (ext && ext.search && ext.search.query) {
-      ext.search.query({ text, disposition: "CURRENT_TAB" });
+      // the browser's default engine; Safari has no search API and lands below
+      try {
+        Promise.resolve(ext.search.query({ text, disposition: "CURRENT_TAB" })).catch(webSearch);
+      } catch {
+        webSearch();
+      }
     } else {
-      window.location.href = `https://www.google.com/search?q=${encodeURIComponent(text)}`;
+      webSearch();
     }
   });
 }
@@ -1616,6 +2735,8 @@ function setupComposer() {
 // "favicon" permission. Firefox has no such endpoint, but its topSites API can
 // inline them as data URLs instead.
 const hasFaviconEndpoint = ((ext && ext.runtime.getManifest().permissions) || []).includes("favicon");
+// Safari has no topSites API: no tiles there, so Tweaks leaves out their settings
+const hasTopSites = !ext || !!ext.topSites;
 // As on Firefox's new tab: up to 8 tiles a row, 1 to 4 rows.
 const SHORTCUT_COLUMNS = 8;
 const SHORTCUT_ROWS_MAX = 4;
@@ -1716,7 +2837,8 @@ function renderShortcuts() {
   nav.hidden = !settings.shortcuts;
   if (!settings.shortcuts) return;
   const request = ++shortcutRequest;
-  getTopSites(SHORTCUT_COLUMNS * SHORTCUT_ROWS_MAX).then((sites) => {
+  // an API that fails or differs from what getTopSites expects means no tiles
+  getTopSites(SHORTCUT_COLUMNS * SHORTCUT_ROWS_MAX).catch(() => []).then((sites) => {
     if (request !== shortcutRequest) return; // a newer fetch is on its way
     shortcutSites = sites;
     layoutShortcuts(true);
@@ -1751,10 +2873,12 @@ function layoutShortcuts(force = false) {
    UI: animal picker
    ========================================================================= */
 
-// Draws an animal's pixel-art icon, `cell` CSS pixels per pixel, snapped to
-// whole device pixels so the art stays crisp.
-function drawAnimalIcon(canvas, A, cell) {
-  const { ink, rows } = A.icon;
+const drawAnimalIcon = (canvas, A, cell) => drawPixelIcon(canvas, A.icon, cell);
+
+// Draws a pixel-art icon ({ ink, rows }), `cell` CSS pixels per pixel, snapped
+// to whole device pixels so the art stays crisp.
+function drawPixelIcon(canvas, icon, cell) {
+  const { ink, rows } = icon;
   const dpr = window.devicePixelRatio || 1;
   const px = Math.max(1, Math.round(cell * dpr));
   const gap = px >= 4 ? 1 : 0; // a hairline grid, like the background, once pixels are big enough
@@ -1774,6 +2898,7 @@ function drawAnimalIcon(canvas, A, cell) {
   });
 }
 
+const MENU_COLUMNS = 2;
 const glowOf = (A, alpha) => `rgba(${A.swatch.join(", ")}, ${alpha})`;
 
 function setupPicker() {
@@ -1829,8 +2954,11 @@ function setupPicker() {
   menu.addEventListener("keydown", (ev) => {
     const idx = items.indexOf(document.activeElement);
     let next = -1;
-    if (ev.key === "ArrowDown") next = (idx + 1) % items.length;
-    if (ev.key === "ArrowUp") next = (idx - 1 + items.length) % items.length;
+    // the menu is a grid of MENU_COLUMNS columns (see .picker-menu in newtab.css)
+    if (ev.key === "ArrowDown") next = (idx + MENU_COLUMNS) % items.length;
+    if (ev.key === "ArrowUp") next = (idx - MENU_COLUMNS + items.length) % items.length;
+    if (ev.key === "ArrowRight") next = (idx + 1) % items.length;
+    if (ev.key === "ArrowLeft") next = (idx - 1 + items.length) % items.length;
     if (ev.key === "Home") next = 0;
     if (ev.key === "End") next = items.length - 1;
     if (ev.key === "Escape") {
@@ -1871,6 +2999,374 @@ function setupPicker() {
 }
 
 /* =========================================================================
+   UI: weather
+   The only feature that goes online, and only once it is switched on: the
+   city typed in Tweaks goes to Open-Meteo (free, no key), which finds it and
+   returns the current weather. Results are cached for half an hour, so
+   opening tabs does not call the service each time.
+   ========================================================================= */
+
+const WEATHER_KEY = "asciiNewtab.weather";
+const WEATHER_TTL = 30 * 60 * 1000;
+// Firefox asks the user before an add-on may send location data anywhere.
+// The scheme check keeps Safari out should it add getBrowserInfo (webkit.org/b/294455).
+const isGecko = !!(ext && ext.runtime.getBrowserInfo) && location.protocol === "moz-extension:";
+const LOCATION_CONSENT = { data_collection: ["locationInfo"] };
+let weatherTyping = 0;
+let weatherRequest = 0;
+
+const WEATHER_ICONS = {
+  sun: {
+    ink: { S: [255, 214, 90], r: [255, 176, 70, 0.85] },
+    rows: [
+      ".............",
+      "......r......",
+      "..r...r...r..",
+      "...r..S..r...",
+      "....SSSSS....",
+      "....SSSSS....",
+      ".rrSSSSSSS.rr",
+      "....SSSSS....",
+      "....SSSSS....",
+      "...r..S..r...",
+      "..r.......r..",
+      "......r......",
+      "......r......",
+    ],
+  },
+  moon: {
+    ink: { M: [232, 226, 200], s: [255, 244, 200, 0.8] },
+    rows: [
+      ".............",
+      ".............",
+      "....MM....s..",
+      "...MM........",
+      "..MMM........",
+      "..MMM......s.",
+      ".MMMM........",
+      ".MMMMM.......",
+      "..MMMMM......",
+      "..MMMMMMMMs..",
+      "....MMMM.....",
+      ".............",
+      ".............",
+    ],
+  },
+  cloud: {
+    ink: { W: [222, 228, 240], G: [160, 170, 190] },
+    rows: [
+      ".............",
+      ".............",
+      ".............",
+      "......WW.....",
+      ".....WWWW....",
+      "...WWWWWWW...",
+      "..WWWWWWWWW..",
+      "..WWWWWWWWWW.",
+      "..WWWWWWWWWW.",
+      "..GGGGGGGGGG.",
+      ".............",
+      ".............",
+      ".............",
+    ],
+  },
+  sunCloud: {
+    ink: { S: [255, 214, 90], r: [255, 176, 70, 0.85], W: [222, 228, 240], G: [160, 170, 190] },
+    rows: [
+      "r...r..r.....",
+      ".r....r......",
+      "...SSS.......",
+      "..SSSS.......",
+      "r.SSSSWWrr...",
+      "..SSSWWWW....",
+      ".r..WWWWWW...",
+      "r.WWWWWWWWW..",
+      "..WWWWWWWWWW.",
+      "..WWWWWWWWWW.",
+      "..GGGGGGGGGG.",
+      ".............",
+      ".............",
+    ],
+  },
+  moonCloud: {
+    ink: { M: [232, 226, 200], W: [196, 204, 222], G: [140, 150, 172] },
+    rows: [
+      ".............",
+      "...M.........",
+      "..MM.........",
+      ".MMM.........",
+      ".MMM.........",
+      ".MMMMWWWW....",
+      "..MMWWWWWW...",
+      "..WWWWWWWWW..",
+      "..WWWWWWWWWW.",
+      "..WWWWWWWWWW.",
+      "..GGGGGGGGGG.",
+      ".............",
+      ".............",
+    ],
+  },
+  fog: {
+    ink: { f: [190, 198, 214, 0.9] },
+    rows: [
+      ".............",
+      ".............",
+      ".............",
+      "..ffffffff...",
+      ".............",
+      ".fffffff.....",
+      ".............",
+      "....ffffffff.",
+      ".............",
+      "..fffffff....",
+      ".............",
+      ".............",
+      ".............",
+    ],
+  },
+  rain: {
+    ink: { W: [200, 208, 226], G: [140, 150, 172], B: [110, 172, 255] },
+    rows: [
+      ".............",
+      ".....WWWW....",
+      "....WWWWWW...",
+      "...WWWWWWW...",
+      "..WWWWWWWWWW.",
+      "..WWWWWWWWWW.",
+      "..WWWWWWWWWW.",
+      "..GGGGGGGGGG.",
+      ".............",
+      "...B..B..B...",
+      ".............",
+      "..B..B..B....",
+      ".............",
+    ],
+  },
+  snow: {
+    ink: { W: [210, 216, 232], G: [150, 160, 182], F: [240, 246, 255] },
+    rows: [
+      ".............",
+      ".....WWWW....",
+      "....WWWWWW...",
+      "...WWWWWWW...",
+      "..WWWWWWWWWW.",
+      "..WWWWWWWWWW.",
+      "..WWWWWWWWWW.",
+      "..GGGGGGGGGG.",
+      ".............",
+      "...F......F..",
+      ".......F.....",
+      ".............",
+      ".....F...F...",
+    ],
+  },
+  storm: {
+    ink: { D: [120, 128, 150], d: [84, 90, 110], Y: [255, 220, 80] },
+    rows: [
+      ".............",
+      ".....DDDD....",
+      "....DDDDDD...",
+      "..DDDDDDDDD..",
+      "..DDDDDDDDDD.",
+      "..DDDDDDDDDD.",
+      "..DDDDDDDDDD.",
+      "..dddddddddd.",
+      ".......Y.....",
+      "......Y......",
+      ".....YYY.....",
+      "......Y......",
+      ".....Y.......",
+    ],
+  },
+};
+
+// WMO weather code -> icon and words
+function describeWeather(code, day) {
+  if (code <= 1) return [day ? "sun" : "moon", code === 0 ? "Clear" : "Mainly clear"];
+  if (code === 2) return [day ? "sunCloud" : "moonCloud", "Partly cloudy"];
+  if (code === 3) return ["cloud", "Overcast"];
+  if (code === 45 || code === 48) return ["fog", "Fog"];
+  if (code >= 51 && code <= 57) return ["rain", code >= 56 ? "Freezing drizzle" : "Drizzle"];
+  if (code >= 61 && code <= 67) return ["rain", code >= 66 ? "Freezing rain" : "Rain"];
+  if (code >= 71 && code <= 77) return ["snow", "Snow"];
+  if (code >= 80 && code <= 82) return ["rain", "Showers"];
+  if (code === 85 || code === 86) return ["snow", "Snow showers"];
+  if (code >= 95) return ["storm", "Thunderstorm"];
+  return ["cloud", "Cloudy"];
+}
+
+function weatherNote(text) {
+  const note = $("tw-weatherCity-note");
+  if (!note) return;
+  note.replaceChildren(text ? `${text} ` : "");
+  const a = document.createElement("a");
+  a.href = "https://open-meteo.com/";
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = "Weather data by Open-Meteo.com";
+  note.append(a);
+}
+
+function readWeatherCache() {
+  try {
+    return JSON.parse(localStorage.getItem(WEATHER_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function writeWeatherCache(entry) {
+  try {
+    localStorage.setItem(WEATHER_KEY, JSON.stringify(entry));
+  } catch {
+    /* best effort */
+  }
+}
+
+async function getJson(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000), credentials: "omit" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function findPlace(query) {
+  const u = new URL("https://geocoding-api.open-meteo.com/v1/search");
+  u.searchParams.set("name", query.split(",")[0].trim()); // "Paris, France" -> "Paris"
+  u.searchParams.set("count", "1");
+  u.searchParams.set("language", (navigator.language || "en").slice(0, 2));
+  u.searchParams.set("format", "json");
+  const r = ((await getJson(u)).results || [])[0];
+  return r && Number.isFinite(r.latitude) && Number.isFinite(r.longitude)
+    ? { name: String(r.name || query), country: String(r.country_code || ""), lat: r.latitude, lon: r.longitude }
+    : null;
+}
+
+async function fetchForecast(place, unit) {
+  const u = new URL("https://api.open-meteo.com/v1/forecast");
+  u.searchParams.set("latitude", place.lat.toFixed(3));
+  u.searchParams.set("longitude", place.lon.toFixed(3));
+  u.searchParams.set("current", "temperature_2m,apparent_temperature,weather_code,is_day");
+  u.searchParams.set("daily", "temperature_2m_max,temperature_2m_min");
+  u.searchParams.set("timezone", "auto");
+  u.searchParams.set("forecast_days", "1");
+  if (unit === "f") u.searchParams.set("temperature_unit", "fahrenheit");
+  const data = await getJson(u);
+  const c = data.current || {};
+  const d = data.daily || {};
+  if (!Number.isFinite(c.temperature_2m)) throw new Error("no current weather");
+  return {
+    temp: c.temperature_2m,
+    feels: c.apparent_temperature,
+    code: c.weather_code,
+    day: c.is_day === 1,
+    hi: (d.temperature_2m_max || [])[0],
+    lo: (d.temperature_2m_min || [])[0],
+  };
+}
+
+function renderWeather(entry) {
+  const { now, place } = entry;
+  const [icon, words] = describeWeather(now.code, now.day);
+  const deg = (t) => (Number.isFinite(t) ? `${Math.round(t)}°` : "–");
+  drawPixelIcon($("weatherIcon"), WEATHER_ICONS[icon], 1.5);
+  $("weatherTemp").textContent = deg(now.temp);
+  $("weatherPlace").textContent = place.name;
+  $("weatherCond").textContent = `${words} in ${place.name}${place.country ? `, ${place.country}` : ""}`;
+  $("weatherMeta").textContent = `Feels like ${deg(now.feels)} · H ${deg(now.hi)} L ${deg(now.lo)}`;
+  $("weather").hidden = false;
+  weatherNote(`${place.name}${place.country ? `, ${place.country}` : ""}.`);
+}
+
+async function hasLocationConsent() {
+  if (!isGecko) return true; // in Chromium, switching the weather on is the consent
+  try {
+    return await ext.permissions.contains(LOCATION_CONSENT);
+  } catch {
+    return false;
+  }
+}
+
+// Runs inside the click on the switch, as Firefox only asks from a user action.
+function onWeatherSwitched() {
+  if (!settings.weather) {
+    updateWeather();
+    return;
+  }
+  if (!isGecko) {
+    updateWeather(true);
+    return;
+  }
+  let asking;
+  try {
+    asking = ext.permissions.request(LOCATION_CONSENT);
+  } catch {
+    asking = Promise.resolve(false);
+  }
+  asking.then(
+    (granted) => {
+      if (granted) {
+        updateWeather(true);
+        return;
+      }
+      settings.weather = false;
+      saveSettings();
+      syncTweaks();
+      updateWeather();
+      weatherNote("Firefox did not allow sending your city.");
+    },
+    () => weatherNote("Firefox did not allow sending your city."),
+  );
+}
+
+async function updateWeather(force = false) {
+  const box = $("weather");
+  const query = settings.weatherCity.trim();
+  if (!settings.weather) {
+    box.hidden = true;
+    weatherNote("Off. Once on, your city is sent to Open-Meteo to get its weather.");
+    return;
+  }
+  if (!query) {
+    box.hidden = true;
+    weatherNote("Type a city above.");
+    return;
+  }
+  const unit = settings.fahrenheit ? "f" : "c";
+  const key = query.toLowerCase();
+  const cache = readWeatherCache();
+  const sameCity = cache && cache.key === key && cache.place;
+  const fresh = sameCity && cache.unit === unit && cache.now;
+  if (fresh) renderWeather(cache); // show what we have straight away
+  if (fresh && !force && Date.now() - cache.at < WEATHER_TTL) return;
+  if (!(await hasLocationConsent())) {
+    box.hidden = true;
+    weatherNote("Firefox has not allowed sending your city: switch the weather off and on again.");
+    return;
+  }
+
+  const request = ++weatherRequest;
+  if (!fresh) weatherNote("Looking it up...");
+  try {
+    const place = sameCity ? cache.place : await findPlace(query);
+    if (request !== weatherRequest) return; // a newer lookup has started
+    if (!place) {
+      box.hidden = true;
+      weatherNote(`No place called "${query}".`);
+      return;
+    }
+    const now = await fetchForecast(place, unit);
+    if (request !== weatherRequest) return;
+    const entry = { key, place, unit, at: Date.now(), now };
+    writeWeatherCache(entry);
+    renderWeather(entry);
+  } catch {
+    if (request !== weatherRequest) return;
+    if (!fresh) box.hidden = true;
+    weatherNote("Could not reach Open-Meteo.");
+  }
+}
+
+/* =========================================================================
    UI: tweaks panel
    ========================================================================= */
 
@@ -1885,6 +3381,8 @@ const CONTROLS = [
   { section: "Interaction" },
   { key: "reach", label: "Tap reach", type: "range", min: 80, max: 480, step: 10, fmt: (v) => `${v | 0}px` },
   { key: "scare", label: "Startle strength", type: "range", min: 0, max: 2, step: 0.05, fmt: (v) => v.toFixed(2) },
+  { key: "splatter", label: "Burst when tapped too fast", type: "switch" },
+  { key: "blood", label: "Blood effect", type: "switch" },
   { section: "Movement" },
   { key: "density", label: "Density", type: "range", min: 0.2, max: 2.5, step: 0.05, fmt: (v) => v.toFixed(2) },
   { key: "speed", label: "Speed", type: "range", min: 0.1, max: 3, step: 0.05, fmt: (v) => v.toFixed(2) },
@@ -1897,6 +3395,10 @@ const CONTROLS = [
   { key: "cell", label: "Cell size", type: "range", min: 6, max: 16, step: 1, fmt: (v) => `${v | 0}px` },
   { key: "trails", label: "ASCII trails", type: "switch" },
   { key: "bokeh", label: "Foreground blur", type: "switch" },
+  { section: "Weather" },
+  { key: "weather", label: "Show weather", type: "switch" },
+  { key: "weatherCity", label: "City", type: "text", placeholder: "Paris, Tokyo, Montréal...", maxLength: 60, note: true },
+  { key: "fahrenheit", label: "Fahrenheit", type: "switch" },
 ];
 
 const controlEls = {};
@@ -1918,6 +3420,14 @@ function onSettingChanged(key) {
     resize();
   }
   if (key === "name" || key === "clock24") updateClock();
+  if ((key === "splatter" && !settings.splatter) || (key === "blood" && !settings.blood)) clearGore();
+  if (key === "weather") onWeatherSwitched();
+  if (key === "weatherCity") {
+    // look the place up once typing pauses
+    clearTimeout(weatherTyping);
+    weatherTyping = setTimeout(() => updateWeather(true), 800);
+  }
+  if (key === "fahrenheit") updateWeather(true);
   if (key === "shortcuts") renderShortcuts();
   if (key === "shortcutRows") layoutShortcuts(true);
 }
@@ -1932,6 +3442,7 @@ function buildTweaks() {
       body.append(h);
       continue;
     }
+    if (!hasTopSites && (c.key === "shortcuts" || c.key === "shortcutRows")) continue;
     const row = document.createElement("div");
     row.className = "control" + (c.type === "switch" ? " switch" : "");
     const id = `tw-${c.key}`;
@@ -1972,11 +3483,17 @@ function buildTweaks() {
       const input = document.createElement("input");
       input.type = "text";
       input.id = id;
-      input.maxLength = 40;
+      input.maxLength = c.maxLength || 40;
       input.placeholder = c.placeholder || "";
       input.spellcheck = false;
       input.addEventListener("input", () => setValue(c, input.value));
       row.append(input);
+      if (c.note) {
+        const note = document.createElement("p");
+        note.className = "control-note";
+        note.id = `${id}-note`;
+        row.append(note);
+      }
       controlEls[c.key] = { c, input };
     }
     body.append(row);
@@ -1996,7 +3513,14 @@ function buildTweaks() {
     if (ev.detail === 0) toggle.focus();
   });
   $("tweaksReset").addEventListener("click", () => {
-    const keep = { name: settings.name, animal: settings.animal, random: settings.random };
+    const keep = {
+      name: settings.name,
+      animal: settings.animal,
+      random: settings.random,
+      weather: settings.weather,
+      weatherCity: settings.weatherCity,
+      fahrenheit: settings.fahrenheit,
+    };
     settings = { ...structuredClone(DEFAULTS), ...keep };
     saveSettings();
     resize();
@@ -2094,6 +3618,10 @@ async function boot() {
   syncPicker();
   setupComposer();
   renderShortcuts();
+  updateWeather();
+  setInterval(() => {
+    if (!document.hidden) updateWeather();
+  }, 5 * 60 * 1000);
   updateClock();
   let clockTimer = setInterval(updateClock, 1000);
   showHint();
@@ -2106,6 +3634,7 @@ async function boot() {
     updateClock();
     clockTimer = setInterval(updateClock, 1000);
     renderShortcuts();
+    updateWeather();
     last = 0;
   });
 
@@ -2127,6 +3656,7 @@ async function boot() {
     pointer.x = ev.clientX * R.dpr;
     pointer.y = ev.clientY * R.dpr;
     pointer.active = true;
+    pointer.movedAt = performance.now();
   });
   document.addEventListener("pointerleave", () => (pointer.active = false));
   window.addEventListener("blur", () => (pointer.active = false));
@@ -2149,7 +3679,8 @@ async function boot() {
   if (hasExtStorage) {
     // keep multiple open new tabs in step
     ext.storage.onChanged.addListener((changes, area) => {
-      if (area !== "sync" || !changes[STORAGE_KEY]) return;
+      // Safari before 18.4 passes no area name
+      if ((area && area !== "sync") || !changes[STORAGE_KEY]) return;
       const next = changes[STORAGE_KEY].newValue;
       if (!next || JSON.stringify(next) === JSON.stringify(settings)) return;
       const prevAnimal = settings.animal;
@@ -2161,6 +3692,7 @@ async function boot() {
       syncPicker();
       updateClock();
       renderShortcuts();
+      updateWeather();
     });
   }
 

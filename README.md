@@ -36,8 +36,8 @@ Pixel and ASCII animals drift behind a frosted-glass search bar. Feed the koi, s
 
 ## Features
 
-- 🦋 **Ten animated scenes** — butterflies, koi, jellyfish, dragonflies, frogs, cranes, crabs, fireflies, sea turtles and manta rays, each with its own movement and personality.
-- 🖱️ **Interactive** — click empty space to feed the koi or startle the others. Some animals shy away from your cursor.
+- 🦋 **Nineteen animated scenes** — butterflies, koi, jellyfish, dragonflies, frogs, cranes, crabs, fireflies, sea turtles, manta rays, unicorns, dragons, phoenixes, ghosts, whales, sharks, octopuses, axolotls and mischievous elves, each with its own movement and personality.
+- 🖱️ **Interactive** — click empty space to feed the koi or startle the others. Some animals shy away from your cursor. Tap the same animal too many times too fast and it bursts, with an optional blood effect.
 - 🔍 **Glass search bar** — search with your default search engine or type a web address and press Enter.
 - ⭐ **Shortcuts** — one to four rows of site tiles under the search bar: your most visited sites in Chrome, the same shortcuts as Firefox's own new tab page (pinned ones included) in Firefox.
 - 👋 **Greeting and clock** — a time-of-day greeting with your name, plus date and time (12 h or 24 h).
@@ -45,7 +45,8 @@ Pixel and ASCII animals drift behind a frosted-glass search bar. Feed the koi, s
 - 🎲 **Random animal mode** — a different animal on every new tab, never the same one twice in a row.
 - ☁️ **Synced settings** — your choices follow you to every device signed in to the same Chrome profile or Firefox account.
 - ♿ **Accessible** — keyboard shortcuts for everything, and it slows down when your system's *reduce motion* setting is on.
-- 🪶 **Lightweight** — plain HTML, CSS and JavaScript. No frameworks, no build step, no network requests.
+- 🌤️ **Weather (optional)** — current conditions for your city next to the Tweaks button, with the details on hover. Off until you switch it on.
+- 🪶 **Lightweight** — plain HTML, CSS and JavaScript. No frameworks, no build step, and no network requests unless you turn the weather on.
 
 ## Gallery
 
@@ -86,12 +87,23 @@ Then follow steps 3–6 above and select the cloned `Ascii-Animals-extension` fo
 
 It also works in **Microsoft Edge** (`edge://extensions`), **Brave** (`brave://extensions`), **Opera**, **Vivaldi** and **Arc**. The steps are the same: enable Developer mode, then *Load unpacked*.
 
+### Building the packages
+
+`scripts/build.mjs` packages the extension for each browser. With [Node.js](https://nodejs.org) installed, run from the repository folder:
+
+```bash
+node scripts/build.mjs           # Chrome, Firefox and Safari
+node scripts/build.mjs chrome    # or just one (or two) of them
+```
+
+Each browser gets a folder to load unpacked, `dist/<browser>/`, holding only the files the extension needs, and a zip to upload to a store, `dist/ascii-animals-<browser>-vX.Y.Z.zip`. The Chrome package uses `manifest.json` as it is; it is the one to upload to the [Chrome Web Store](https://chrome.google.com/webstore/devconsole), which needs a developer account. Loading the repository folder itself still works for Chrome while you develop.
+
 ### Firefox
 
 Firefox needs its own build: it adds the add-on ID Firefox requires and drops the Chromium-only `favicon` permission. With [Node.js](https://nodejs.org) installed, run from the repository folder:
 
 ```bash
-node scripts/build-firefox.mjs
+node scripts/build.mjs firefox
 ```
 
 This writes `dist/firefox/` and `dist/ascii-animals-firefox-vX.Y.Z.zip`. Firefox 140 or later is required.
@@ -100,6 +112,39 @@ This writes `dist/firefox/` and `dist/ascii-animals-firefox-vX.Y.Z.zip`. Firefox
 - **Keep it installed:** regular Firefox only installs signed add-ons. Submit the zip to [addons.mozilla.org](https://addons.mozilla.org/developers/) to get it signed (choose *On your own* for a private, unlisted copy), then install the signed `.xpi`. On Firefox Developer Edition or Nightly you can instead set `xpinstall.signatures.required` to `false` in `about:config` and use **Install Add-on From File...** in `about:addons`.
 
 If Firefox tells you an extension changed your new tab page, keep the change.
+
+### Safari
+
+Safari runs the same page, but it only installs extensions that come inside a Mac app built with Xcode. Build the Safari files first, with [Node.js](https://nodejs.org) installed:
+
+```bash
+node scripts/build.mjs safari
+```
+
+This writes `dist/safari/` and `dist/ascii-animals-safari-vX.Y.Z.zip`, without the `favicon`, `search` and `topSites` permissions Safari doesn't support. Safari 15.4 or later is required (Manifest V3).
+
+- **Try it without Xcode (Safari 18.4 or later):** in Safari, open **Settings > Advanced** and tick *Show features for web developers*. Then, in **Settings > Developer**, click **Add Temporary Extension...** and pick the `dist/safari` folder. Safari removes it after 24 hours or when you quit it.
+- **Build the Mac app:** install [Xcode](https://apps.apple.com/app/xcode/id497799835) from the Mac App Store, then run from the repository folder:
+
+  ```bash
+  xcrun safari-web-extension-packager dist/safari \
+    --project-location dist/safari-xcode \
+    --app-name "ASCII Animals New Tab" \
+    --bundle-identifier com.yourname.ascii-animals \
+    --swift --macos-only --no-open --no-prompt
+  ```
+
+  Older Xcode versions call the tool `safari-web-extension-converter`. Open the generated project in Xcode; without a developer account, set *Signing Certificate* to *Sign to Run Locally* on both targets (*Signing & Capabilities*). Then pick the macOS app scheme and choose **Product > Run**. The project points to `dist/safari/`, so after a rebuild **Product > Build** is enough.
+- **Allow the unsigned build:** in **Settings > Developer**, tick **Allow unsigned extensions** (Safari unticks it each time it quits), then enable *ASCII Animals New Tab* in **Settings > Extensions**.
+- **Make it your new tab page:** Safari only shows an extension's new tab page once you choose it for new tabs (and new windows, if you like) in **Settings > General**.
+- **Publish it:** the App Store requires the [Apple Developer Program](https://developer.apple.com/programs/enroll/) (99 USD a year, prices vary by region). Archive the app in Xcode and upload it to App Store Connect, or upload the contents of `dist/safari/` to the Safari Web Extension Packager in App Store Connect, which builds the app without a Mac.
+
+What's different in Safari:
+
+- **No shortcuts.** Safari has no top sites API, so the tiles and their two Tweaks settings are hidden.
+- **Searches go to Google.** Safari doesn't let extensions use your default search engine.
+- **Settings don't sync.** They are saved, but stay on that Mac.
+- Everything else (the animals, Tweaks, the weather) runs the same code as in Chrome and Firefox.
 
 ### Updating
 
@@ -114,7 +159,7 @@ Open `chrome://extensions` and click **Remove** on *ASCII Animals New Tab*. Your
 
 ### Choosing an animal
 
-Click the animal button in the top-left corner and pick one from the menu, or press its number key:
+Click the animal button in the top-left corner and pick one from the menu, or press its number key (the first ten have one):
 
 | Key | Animal | What a click does |
 | :-: | --- | --- |
@@ -128,8 +173,19 @@ Click the animal button in the top-left corner and pick one from the menu, or pr
 | `8` | Fireflies | They flash and scatter. They also drift toward your cursor and circle it. |
 | `9` | Sea turtles | They paddle away with a strong stroke. |
 | `0` | Manta rays | They glide off. |
+| | Unicorns | They trail a rainbow and gallop off in a burst of sparkles. |
+| | Dragons | They breathe fire. They also do it now and then on their own. |
+| | Phoenixes | They flare up. They leave a trail of embers. |
+| | Ghosts | They scatter. They also fade away when your cursor comes close. |
+| | Whales | They dive and sink into the dark. Watch for their spouts. |
+| | Sharks | They dart off. They also circle your cursor. |
+| | Octopuses | They squirt ink and jet away. |
+| | Axolotls | They wiggle away. |
+| | Elves | They jump and giggle. Keep your cursor still and they sneak up on it; move it and they scatter. |
 
-With the keyboard, focus the animal button and press `↓` to open the menu, move with `↑` `↓` `Home` `End`, pick with `Enter` and close with `Esc`.
+With the keyboard, focus the animal button and press `↓` to open the menu, move with the arrow keys, `Home` and `End`, pick with `Enter` and close with `Esc`.
+
+Tap the same animal four or five times in quick succession: it flushes red, then bursts into pixels and blood that dries and fades over about 15 seconds. Another animal comes in to take its place. In **Tweaks**, *Blood effect* switches the blood off (the animal bursts into coloured bits instead) and *Burst when tapped too fast* switches the whole thing off.
 
 ### Searching
 
@@ -147,7 +203,7 @@ With the keyboard, focus the animal button and press `↓` to open the menu, mov
 | `/` | Focus the search box |
 | `Enter` | Search / open the typed address |
 | `Esc` | Close the Tweaks panel or the animal menu |
-| `↑` `↓` `Home` `End` | Move through the animal menu |
+| `↑` `↓` `←` `→` `Home` `End` | Move through the animal menu |
 
 ## Tweaks (settings)
 
@@ -162,6 +218,8 @@ Click **Tweaks** in the top-right corner to open the settings panel. Changes app
 | **New tab** | Random animal each new tab | Picks a different animal on every new tab, never the same twice in a row. Turn it off to go back to your own pick. |
 | **Interaction** | Tap reach | How far a click reaches (and how far koi notice food). |
 | | Startle strength | How strongly animals react to clicks. |
+| | Burst when tapped too fast | Lets an animal burst when you tap it four or five times in a row. |
+| | Blood effect | Adds blood to the burst: a red flush first, then splatter and stains. Off, the animal bursts into coloured bits. |
 | **Movement** | Density | How many animals are on screen. |
 | | Speed | How fast they move. |
 | | Direction | The main direction of travel (remembered per animal). |
@@ -172,6 +230,9 @@ Click **Tweaks** in the top-right corner to open the settings panel. Changes app
 | | Cell size | The size of each pixel / ASCII cell. |
 | | ASCII trails | Leaves fading ASCII characters behind moving animals. |
 | | Foreground blur | Adds large, out-of-focus animals in front for a depth-of-field effect. |
+| **Weather** | Show weather | Shows the current weather for your city in the top-right corner (hover it for the details). Off by default. In Firefox, switching it on asks your permission to send location data. |
+| | City | The city to show. Its name is sent to [Open-Meteo](https://open-meteo.com/) to find it, then its coordinates to get the forecast. |
+| | Fahrenheit | Shows temperatures in °F instead of °C. |
 
 ## Permissions
 
@@ -185,11 +246,14 @@ The extension asks for as little as possible:
 | `topSites` | Shows your most visited sites as shortcuts. |
 | `favicon` | Shows the little icons next to those shortcuts (Chromium only: Firefox includes them with the top sites). |
 
+The weather needs no extra permission in Chromium browsers. Firefox lists *location* as optional data the add-on can send, and asks you when you switch the weather on; you can withdraw it any time in `about:addons`.
+
 ## Privacy
 
 - **No tracking, no analytics, no ads.**
-- **No network requests.** The fonts and all code ship inside the extension.
-- Settings are stored with `storage.sync`, which lives in your own Google account (Chrome) or Firefox account. Nothing is sent anywhere else.
+- **No network requests by default.** The fonts and all code ship inside the extension.
+- **The weather is opt-in.** Once you switch it on, the city you type is sent to [Open-Meteo](https://open-meteo.com/) (a free weather service that needs no account) to look it up, then its coordinates to fetch the forecast, at most every 30 minutes. No other data goes with it. Weather data by Open-Meteo.com, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Settings are stored with `storage.sync`, which lives in your own Google account (Chrome) or Firefox account. Safari keeps it on your Mac. Nothing is sent anywhere else.
 - Your top sites are read locally to draw the shortcuts and never leave your browser.
 
 ## Project structure
@@ -202,7 +266,7 @@ Ascii-Animals-extension/
 ├── newtab.js           # Animals, rendering, interaction, settings
 ├── icons/              # Toolbar and store icons (16, 32, 48, 128 px)
 ├── fonts/              # Geist and Geist Mono (SIL Open Font License)
-├── scripts/            # build-firefox.mjs: packages the Firefox version into dist/
+├── scripts/            # build.mjs: packages the Chrome, Firefox and Safari versions into dist/
 └── docs/screenshots/   # Images used in this README
 ```
 
@@ -221,11 +285,13 @@ There's no build step. Edit the files and reload:
 2. Make your changes to `newtab.html`, `newtab.css` or `newtab.js`.
 3. Click ↻ **reload** on the extension's card in `chrome://extensions`, then open a new tab.
 
-For Firefox, run `node scripts/build-firefox.mjs` after each change, then click **Reload** on the add-on in `about:debugging`. The build copies the files, so edits to the repository don't show up until you rebuild.
+For Firefox, run `node scripts/build.mjs firefox` after each change, then click **Reload** on the add-on in `about:debugging`. The build copies the files, so edits to the repository don't show up until you rebuild.
+
+For Safari, run `node scripts/build.mjs safari` after each change, then click **Reload** on the temporary extension in Safari's **Settings > Extensions**, or choose **Product > Build** in Xcode.
 
 You can also open `newtab.html` directly in a browser for quick UI work. Chrome-only features (top sites, default search engine, synced settings) are skipped and settings fall back to `localStorage`.
 
-**Adding a new animal:** add an entry to the `ANIMALS` array in `newtab.js` with an `id`, `label`, colour palette, a 13 x 13 pixel-art `icon` for the menu, default `direction`/`spread`, a `hint` and its draw and behaviour functions. It shows up in the animal menu automatically, and number keys are assigned in order.
+**Adding a new animal:** add an entry to the `ANIMALS` array in `newtab.js` with an `id`, `label`, colour palette, a 13 x 13 pixel-art `icon` for the menu, `side: true` if it is drawn in profile rather than from above, default `direction`/`spread`, a `hint` and its draw and behaviour functions. It shows up in the animal menu automatically, and number keys are assigned in order.
 
 ## Troubleshooting
 

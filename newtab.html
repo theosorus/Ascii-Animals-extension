@@ -30,15 +30,29 @@
         </button>
         <div class="picker-menu glass" id="pickerMenu" role="menu" aria-label="Animal"></div>
       </div>
-      <button type="button" class="tweaks-toggle glass" id="tweaksToggle" aria-expanded="false" aria-controls="tweaks">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
-          <circle cx="16" cy="6" r="2" />
-          <circle cx="10" cy="12" r="2" />
-          <circle cx="18" cy="18" r="2" />
-        </svg>
-        <span>Tweaks</span>
-      </button>
+      <div class="top-right">
+        <div class="weather" id="weather" hidden>
+          <div class="weather-pill glass" tabindex="0" aria-describedby="weatherCard">
+            <canvas class="weather-icon" id="weatherIcon" aria-hidden="true"></canvas>
+            <span class="weather-temp" id="weatherTemp"></span>
+            <span class="weather-place" id="weatherPlace"></span>
+          </div>
+          <div class="weather-card glass" id="weatherCard" role="tooltip">
+            <span class="weather-cond" id="weatherCond"></span>
+            <span class="weather-meta" id="weatherMeta"></span>
+            <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>
+          </div>
+        </div>
+        <button type="button" class="tweaks-toggle glass" id="tweaksToggle" aria-expanded="false" aria-controls="tweaks">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+            <circle cx="16" cy="6" r="2" />
+            <circle cx="10" cy="12" r="2" />
+            <circle cx="18" cy="18" r="2" />
+          </svg>
+          <span>Tweaks</span>
+        </button>
+      </div>
     </header>
 
     <main class="stage">
