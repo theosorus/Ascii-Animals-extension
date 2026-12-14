@@ -13,7 +13,7 @@ Pixel and ASCII animals drift behind a frosted-glass search bar. Feed the koi, s
 [![Vanilla JS](https://img.shields.io/badge/Vanilla-JavaScript-F7DF1E?logo=javascript&logoColor=black)](newtab.js)
 [![No tracking](https://img.shields.io/badge/tracking-none-0ea5e9)](#privacy)
 
-<img src="docs/screenshots/demo.gif" alt="Demo: switching between butterflies, koi, jellyfish, dragonflies, frogs, cranes and crabs" width="800" />
+<img src="docs/screenshots/demo.gif" alt="Demo: fireflies in the pixel forest, dragons breathing fire in the desert, koi going for food, unicorns trailing rainbows and sea turtles on the coral reef" width="800" />
 
 </div>
 
@@ -45,20 +45,31 @@ Pixel and ASCII animals drift behind a frosted-glass search bar. Feed the koi, s
 - 🎲 **Random animal mode** — a different animal on every new tab, never the same one twice in a row.
 - ☁️ **Synced settings** — your choices follow you to every device signed in to the same Chrome profile or Firefox account.
 - ♿ **Accessible** — keyboard shortcuts for everything, and it slows down when your system's *reduce motion* setting is on.
-- 🌤️ **Weather (optional)** — current conditions for your city next to the Tweaks button, with the details on hover. Off until you switch it on.
-- 🪶 **Lightweight** — plain HTML, CSS and JavaScript. No frameworks, no build step, and no network requests unless you turn the weather on.
+- **Weather (optional):** current conditions for your city next to the Tweaks button, with the details on hover. Off until you switch it on.
+- **Backgrounds:** five pixel-art scenes (a forest, a meadow, a mountain lake, a coral reef, a desert night), eight painted skies (including a live sky that follows the time of day), a new photo every day, your own picture or an image link. Dim them, or pixelate them into the grid.
+- **Natural motion:** animals ease into their turns, meander in long curves, drift nearer and farther, and fish, birds and unicorns move together. Fish and sharks bend into their turns, butterflies flutter.
+- **Stock ticker (optional):** a tape of your stocks, crypto or currencies along the bottom, with a free Twelve Data key.
+- **Lit pixel art:** animals catch the light on one side and fall into shade on the other, and fire, eyes and lanterns glow.
+- **Zen mode:** press `Z` to hide everything but the animals.
+- 🪶 **Lightweight** — plain HTML, CSS and JavaScript. No frameworks, no build step, and no network requests unless you turn on the weather, the stocks or an online background.
 
 ## Gallery
 
-| Butterflies | Koi |
+| Dragons in the desert night | Unicorns under the aurora |
 | :---: | :---: |
-| <img src="docs/screenshots/butterflies.png" alt="Butterflies scene" width="420" /> | <img src="docs/screenshots/koi.png" alt="Koi scene" width="420" /> |
-| **Jellyfish** | **Dragonflies** |
-| <img src="docs/screenshots/jellyfish.png" alt="Jellyfish scene" width="420" /> | <img src="docs/screenshots/dragonflies.png" alt="Dragonflies scene" width="420" /> |
-| **Frogs** | **Cranes** |
-| <img src="docs/screenshots/frogs.png" alt="Frogs scene" width="420" /> | <img src="docs/screenshots/cranes.png" alt="Cranes scene" width="420" /> |
-| **Crabs** | **Tweaks panel** |
-| <img src="docs/screenshots/crabs.png" alt="Crabs scene" width="420" /> | <img src="docs/screenshots/tweaks.png" alt="Tweaks panel open over the koi scene" width="420" /> |
+| <img src="docs/screenshots/dragons.png" alt="Dragons breathing fire over the pixel desert at night" width="420" /> | <img src="docs/screenshots/unicorns.png" alt="Unicorns trailing rainbows over the aurora background" width="420" /> |
+| **Fireflies in the pixel forest** | **Sea turtles on the coral reef** |
+| <img src="docs/screenshots/fireflies.png" alt="Glowing fireflies over the pixel-art pine forest" width="420" /> | <img src="docs/screenshots/turtles.png" alt="Sea turtles swimming over the pixel coral reef" width="420" /> |
+| **Koi on the classic grid** | **Butterflies over the meadow** |
+| <img src="docs/screenshots/koi.png" alt="Koi swimming on the classic dark grid" width="420" /> | <img src="docs/screenshots/butterflies.png" alt="Butterflies over the pixel meadow" width="420" /> |
+| **Cranes over the mountain lake** | **Phoenixes in the nebula** |
+| <img src="docs/screenshots/cranes.png" alt="Cranes flying over the pixel mountain lake at dawn" width="420" /> | <img src="docs/screenshots/phoenixes.png" alt="Fiery phoenixes over the nebula background" width="420" /> |
+| **Jellyfish in the deep sea** | **Elves under the live sky** |
+| <img src="docs/screenshots/jellyfish.png" alt="Jellyfish drifting over the deep sea background" width="420" /> | <img src="docs/screenshots/elves.png" alt="Mischievous elves running under the daytime live sky" width="420" /> |
+| **Animal menu** | **Tweaks: backgrounds** |
+| <img src="docs/screenshots/menu.png" alt="The animal menu open, two columns of pixel-art icons" width="420" /> | <img src="docs/screenshots/tweaks.png" alt="The Tweaks panel open on the background picker" width="420" /> |
+| **Weather and stock ticker** | |
+| <img src="docs/screenshots/widgets.png" alt="Dragonflies with the weather card open and the stock ticker along the bottom" width="420" /> | |
 
 ## Installation
 
@@ -202,6 +213,7 @@ Tap the same animal four or five times in quick succession: it flushes red, then
 | `1` – `9`, `0` | Switch animal |
 | `/` | Focus the search box |
 | `Enter` | Search / open the typed address |
+| `Z` | Zen mode: hide everything but the animals (`Z` or `Esc` to come back) |
 | `Esc` | Close the Tweaks panel or the animal menu |
 | `↑` `↓` `←` `→` `Home` `End` | Move through the animal menu |
 
@@ -230,9 +242,16 @@ Click **Tweaks** in the top-right corner to open the settings panel. Changes app
 | | Cell size | The size of each pixel / ASCII cell. |
 | | ASCII trails | Leaves fading ASCII characters behind moving animals. |
 | | Foreground blur | Adds large, out-of-focus animals in front for a depth-of-field effect. |
+| **Background** | Background | *Grid* is the classic dark grid. The pixel scenes are drawn one pixel per cell, so they sit on the same grid as the animals. The painted skies need nothing online either; *Live sky* changes with the time of day. *Daily photo* shows a new photo each day from [Picsum](https://picsum.photos/) (Unsplash photos). *Your image*: click it to pick a picture, which is resized and kept on this computer; click it again to change it. *Image link* uses the link below. |
+| | Image link | The address of an image to use as the background. Pasting one switches to it. |
+| | Dim | Darkens the background so the animals and text stand out. |
+| | Pixelate | Draws the background into the cell grid, as a mosaic. Some image links don't allow it; they are then shown as they are. |
 | **Weather** | Show weather | Shows the current weather for your city in the top-right corner (hover it for the details). Off by default. In Firefox, switching it on asks your permission to send location data. |
 | | City | The city to show. Its name is sent to [Open-Meteo](https://open-meteo.com/) to find it, then its coordinates to get the forecast. |
 | | Fahrenheit | Shows temperatures in °F instead of °C. |
+| **Stocks** | Show stock ticker | Shows a tape of quotes along the bottom; it scrolls when it doesn't fit and pauses under the cursor. Click a quote to open it on Yahoo Finance. Off by default. |
+| | Symbols | Up to 8 symbols, separated by commas, as Twelve Data writes them: `AAPL`, `MSFT`, `BTC/USD`, `EUR/USD`. |
+| | Twelve Data API key | Your free key from [twelvedata.com](https://twelvedata.com/pricing). The free plan covers US stocks, forex and crypto, with 8 requests a minute and 800 a day; quotes refresh every 15 minutes. |
 
 ## Permissions
 
@@ -251,8 +270,10 @@ The weather needs no extra permission in Chromium browsers. Firefox lists *locat
 ## Privacy
 
 - **No tracking, no analytics, no ads.**
-- **No network requests by default.** The fonts and all code ship inside the extension.
+- **No network requests by default.** The fonts and all code ship inside the extension. The weather, the stock ticker and the online backgrounds are the only features that go online, and only once you turn them on.
 - **The weather is opt-in.** Once you switch it on, the city you type is sent to [Open-Meteo](https://open-meteo.com/) (a free weather service that needs no account) to look it up, then its coordinates to fetch the forecast, at most every 30 minutes. No other data goes with it. Weather data by Open-Meteo.com, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **The stock ticker is opt-in.** Once you switch it on, your symbols and your API key are sent to [Twelve Data](https://twelvedata.com/) to get the quotes, at most every 15 minutes. The key is saved with your other settings, so it syncs like them.
+- **Backgrounds.** The pixel scenes and the painted skies are drawn on your computer. *Daily photo* loads a picture from picsum.photos, and *Image link* from the site you point it to, each time a new tab opens (your browser may cache it). *Your image* never leaves your computer.
 - Settings are stored with `storage.sync`, which lives in your own Google account (Chrome) or Firefox account. Safari keeps it on your Mac. Nothing is sent anywhere else.
 - Your top sites are read locally to draw the shortcuts and never leave your browser.
 
