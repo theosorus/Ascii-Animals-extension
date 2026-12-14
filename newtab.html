@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="newtab.css" />
   </head>
   <body>
+    <canvas id="backdrop" aria-hidden="true" hidden></canvas>
     <canvas id="world" aria-hidden="true"></canvas>
     <canvas id="bokeh" aria-hidden="true"></canvas>
 
@@ -78,6 +79,10 @@
     </main>
 
     <p class="hint" id="hint" aria-live="polite"></p>
+
+    <div class="ticker glass" id="ticker" role="region" aria-label="Stocks" hidden>
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
 
     <aside class="tweaks glass" id="tweaks" hidden aria-label="Tweaks">
       <div class="tweaks-head">
